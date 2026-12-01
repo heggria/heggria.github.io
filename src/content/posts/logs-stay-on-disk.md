@@ -6,7 +6,7 @@ lang: zh
 tags: [atlas, 用量, 工具]
 ---
 
-三月十七号，[agent-usage-atlas](https://github.com/heggria/agent-usage-atlas) 从空仓做到了可以 `pip install`，并把 formula 推到 [homebrew-tap](https://github.com/heggria/homebrew-tap)。当天也做了 GitHub Pages 落地页、中文 README，以及 pytest、ruff、mypy 检查。
+三月十七号，agent-usage-atlas 从空仓做到了可以 `pip install`，并把 formula 推到 homebrew-tap。当天也做了 GitHub Pages 落地页、中文 README，以及 pytest、ruff、mypy 检查。
 
 它读取 `~/.codex/`、`~/.claude/`、`~/.cursor/` 的本机日志，统计 token、费用和工具调用，生成可以离线打开的 HTML。使用时不需要 API key，也不上传日志。Cursor 当时只统计活动，无法估算费用。
 
