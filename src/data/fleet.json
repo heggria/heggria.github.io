@@ -1,23 +1,39 @@
 {
-  "generated_at": "2026-12-01T23:31+08:00",
+  "generated_at": "2026-12-02T00:31+08:00",
   "since": "2026-11-16",
   "gate": {
     "reviews": 229,
     "first_round_blocked": 0.585,
     "findings_raised": 188,
-    "findings_real": 0.819,
-    "train_checks": 47,
-    "train_check_pass": 0.894,
-    "units_landed": 61,
-    "agent_minutes_per_unit": 22
+    "findings_real": 0.824,
+    "train_checks": 49,
+    "train_check_pass": 0.898,
+    "units_landed": 71,
+    "agent_minutes_per_unit": 19
   },
   "delegate": {
     "runs": 344,
     "codex": 279,
     "claude": 65
   },
-  "sessions_14d": 694,
+  "sessions_14d": 696,
   "departures": [
+    {
+      "train": "1201-06",
+      "units": 6,
+      "status": "LANDED",
+      "gate": "PASS",
+      "time": "23:53",
+      "date": "12-01"
+    },
+    {
+      "train": "1201-05",
+      "units": 4,
+      "status": "LANDED",
+      "gate": "PASS",
+      "time": "23:43",
+      "date": "12-01"
+    },
     {
       "train": "1201-04",
       "units": 1,
@@ -35,14 +51,6 @@
       "date": "12-01"
     },
     {
-      "train": "1201-06",
-      "units": 6,
-      "status": "SEALED",
-      "gate": "—",
-      "time": "23:01",
-      "date": "12-01"
-    },
-    {
       "train": "1201-02-2",
       "units": 2,
       "status": "LANDED",
@@ -56,14 +64,6 @@
       "status": "LANDED",
       "gate": "PASS",
       "time": "22:47",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-05",
-      "units": 4,
-      "status": "SEALED",
-      "gate": "PASS",
-      "time": "22:01",
       "date": "12-01"
     },
     {
