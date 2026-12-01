@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-01T22:56+08:00",
+  "generated_at": "2026-12-01T23:31+08:00",
   "since": "2026-11-16",
   "gate": {
-    "reviews": 218,
-    "first_round_blocked": 0.583,
-    "findings_raised": 173,
-    "findings_real": 0.838,
-    "train_checks": 45,
-    "train_check_pass": 0.889,
-    "units_landed": 57,
+    "reviews": 229,
+    "first_round_blocked": 0.585,
+    "findings_raised": 188,
+    "findings_real": 0.819,
+    "train_checks": 47,
+    "train_check_pass": 0.894,
+    "units_landed": 61,
     "agent_minutes_per_unit": 22
   },
   "delegate": {
@@ -16,14 +16,38 @@
     "codex": 279,
     "claude": 65
   },
-  "sessions_14d": 692,
+  "sessions_14d": 694,
   "departures": [
+    {
+      "train": "1201-04",
+      "units": 1,
+      "status": "LANDED",
+      "gate": "PASS",
+      "time": "23:23",
+      "date": "12-01"
+    },
+    {
+      "train": "1201-03",
+      "units": 1,
+      "status": "LANDED",
+      "gate": "PASS",
+      "time": "23:13",
+      "date": "12-01"
+    },
+    {
+      "train": "1201-06",
+      "units": 6,
+      "status": "SEALED",
+      "gate": "—",
+      "time": "23:01",
+      "date": "12-01"
+    },
     {
       "train": "1201-02-2",
       "units": 2,
-      "status": "DISPATCHED",
+      "status": "LANDED",
       "gate": "PASS",
-      "time": "22:53",
+      "time": "23:01",
       "date": "12-01"
     },
     {
@@ -35,35 +59,11 @@
       "date": "12-01"
     },
     {
-      "train": "1201-06",
-      "units": 5,
-      "status": "BOARDING",
-      "gate": "—",
-      "time": "22:01",
-      "date": "12-01"
-    },
-    {
       "train": "1201-05",
-      "units": 3,
-      "status": "SEALED",
-      "gate": "—",
-      "time": "22:01",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-04",
-      "units": 1,
-      "status": "SEALED",
-      "gate": "—",
-      "time": "21:38",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-03",
-      "units": 1,
+      "units": 4,
       "status": "SEALED",
       "gate": "PASS",
-      "time": "20:01",
+      "time": "22:01",
       "date": "12-01"
     },
     {
