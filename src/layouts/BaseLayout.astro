@@ -1,16 +1,17 @@
 ---
 import '../styles/global.css'
-interface Props { variant?: 'default' | 'control'; title?: string; description?: string; canonical?: string; type?: 'website' | 'article'; image?: string; imageAlt?: string }
-const { variant = 'default', title = 'Heggria — 工具、实验与写作', description = 'Heggria 的开源工具、界面实验与技术写作。OpenDesign 核心开发者，在上海，AI-native 工程实践。', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/avatar.jpg', imageAlt = 'Heggria 的头像' } = Astro.props
+import '../styles/control.css'
+interface Props { title?: string; description?: string; canonical?: string; type?: 'website' | 'article'; image?: string; imageAlt?: string }
+const { title = 'Heggria — 工具、实验与写作', description = 'Heggria 的开源工具、界面实验与技术写作。OpenDesign 核心开发者，在上海，AI-native 工程实践。', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/avatar.jpg', imageAlt = 'Heggria 的头像' } = Astro.props
 const path = Astro.url.pathname
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme={variant === 'control' ? 'dark' : 'light'} data-variant={variant}>
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f4f5f0" />
+    <meta name="theme-color" content="#0c0e0b" />
     <meta name="description" content={description} />
     <meta property="og:type" content={type} /><meta property="og:title" content={title} />
     <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
@@ -19,12 +20,9 @@ const path = Astro.url.pathname
     <link rel="canonical" href={canonical} /><link rel="icon" href="/avatar.jpg" type="image/jpeg" />
     <link rel="alternate" type="application/rss+xml" title="Heggria 的文章" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <script is:inline>
-      (() => { if (document.documentElement.dataset.variant === 'control') return; let saved; try { saved = localStorage.getItem('theme') } catch {} const dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light' })()
-    </script>
     <title>{title}</title>
   </head>
-  <body class={variant === 'control' ? 'control' : undefined}>
+  <body class="control">
     <a class="skip-link" href="#content">跳到正文</a>
     <header class="site-header" data-pagefind-ignore>
       <a class="wordmark" href="/" aria-label="Heggria 首页"><span class="wordmark-symbol" aria-hidden="true">h<span>·</span></span><span class="wordmark-name">HEGGRIA</span></a>
@@ -36,7 +34,6 @@ const path = Astro.url.pathname
       </nav>
       <div class="header-actions">
         <a class="icon-button" href="/search/" aria-label="搜索文章"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
-        <button class="icon-button theme-toggle" type="button" aria-label="切换到深色主题"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
       </div>
     </header>
     <main id="content"><slot /></main>
@@ -45,13 +42,5 @@ const path = Astro.url.pathname
       <div><a href="https://github.com/heggria">GitHub</a><a href="/rss.xml">RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
       <span class="copyright">2022–{new Date().getFullYear()}</span>
     </footer>
-    <script>
-      const button = document.querySelector<HTMLButtonElement>('.theme-toggle')
-      const media = matchMedia('(prefers-color-scheme: dark)')
-      function label() { button?.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切换到浅色主题' : '切换到深色主题') }
-      label()
-      button?.addEventListener('click', () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('theme', next) } catch {} label() })
-      media.addEventListener('change', () => { let saved; try { saved = localStorage.getItem('theme') } catch {} if (!saved) { document.documentElement.dataset.theme = media.matches ? 'dark' : 'light'; label() } })
-    </script>
   </body>
 </html>

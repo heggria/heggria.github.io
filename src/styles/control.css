@@ -1,0 +1,116 @@
+/* Control-room layer: one dark language across every page (the home page adds its own scoped pieces). */
+.control {
+  --bg: #0c0e0b; --paper: #131711; --text: #e9ecdf; --muted: #8f9a86; --line: #232920; --accent: #d2ff5a;
+  --code: #141812; --soft: #2a331f;
+  --lime: #d2ff5a; --amber: #ffb547; --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  background: var(--bg); overflow-x: clip;
+}
+.control ::selection { background: var(--lime); color: #0c0e0b }
+
+/* header */
+.control .site-header nav a { transition: color .2s }
+.control .site-header nav a[aria-current=page] { color: var(--lime) }
+.control .site-header nav a[aria-current=page]:after { height: 1px; box-shadow: 0 0 10px var(--lime) }
+
+/* page headings: mono status line, big display title, lime emphasis */
+.control .page-heading { position: relative; padding: 76px 0 52px; max-width: 980px }
+.control .page-heading::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 -40vw 0 auto; width: 70vw; pointer-events: none;
+  background: radial-gradient(rgba(210, 255, 90, .13) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, #000, transparent 75%);
+}
+.control .eyebrow { font: 11px/1.5 var(--mono); letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase }
+.control .page-heading > .eyebrow::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 12px; vertical-align: 1px; background: var(--lime); box-shadow: 0 0 8px var(--lime) }
+.control .page-heading h1 { font: 500 clamp(44px, 6.2vw, 88px)/1.06 var(--display); letter-spacing: -0.04em; margin: 30px 0 30px }
+.control .page-heading h1 em, .control h1 em { font-style: normal; color: var(--lime) }
+.control .page-heading > p:last-child:not(.eyebrow) { font-size: 17px; line-height: 1.9; color: #c3c9b8; max-width: 640px }
+.control .accent { color: var(--lime) }
+
+/* links and buttons */
+.control .text-link { text-decoration-color: rgba(210, 255, 90, .45); transition: text-decoration-color .2s, color .2s }
+.control .text-link:hover { color: var(--lime); text-decoration-color: var(--lime) }
+.control .button-primary { background: var(--lime); border-color: var(--lime); color: #11150d; font-weight: 500 }
+.control .button-primary:hover { background: transparent; color: var(--lime) }
+
+/* panels share one surface: hairline border, faint inner glow on hover */
+.control :is(.writing-featured, .case-facts, .case-next, .ws-card, .work-case-banner) {
+  background: linear-gradient(180deg, #141812, #10130e); border: 1px solid var(--line); transition: border-color .25s, box-shadow .25s
+}
+.control :is(.writing-featured, .case-next, .ws-card):hover { border-color: rgba(210, 255, 90, .5); box-shadow: inset 0 0 40px rgba(210, 255, 90, .05); color: inherit }
+
+/* work */
+.ws-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 56px }
+.ws-card { display: flex; flex-direction: column; gap: 14px; padding: 34px 36px 30px; min-height: 300px }
+.ws-card h2 { font: 500 clamp(34px, 3.6vw, 52px)/1.1 var(--display); letter-spacing: -0.035em; margin-top: auto }
+.ws-card h2 span { font-size: .55em; color: var(--muted); vertical-align: .35em }
+.ws-card sup { font: 12px var(--mono); letter-spacing: 1px; color: var(--lime); vertical-align: .9em; margin-left: 6px }
+.ws-card p { color: #c3c9b8; line-height: 1.85; max-width: 34em; text-wrap: pretty }
+.ws-card small { font: 11px var(--mono); letter-spacing: 1px; color: var(--muted) }
+.control .ws-card.tf { background: var(--lime); border-color: var(--lime); color: #151a10 }
+.control .ws-card.tf :is(p, small, .eyebrow, h2) { color: #1c2216 }
+.control .ws-card.tf sup { color: #3c591d }
+.control .ws-card.tf:hover { box-shadow: 0 0 60px rgba(210, 255, 90, .18) }
+.control .work-group h2 { font: 11px var(--mono); letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase }
+.control .repo-archive-row a { font-family: var(--display) }
+
+/* writing archive: reads like a departures board */
+.control .writing-featured { border-left: 2px solid var(--lime) }
+.control .writing-featured .eyebrow { color: var(--lime) }
+.control .archive-tools input, .control .archive-tools select { background: var(--paper); border-color: var(--line) }
+.control .archive-tools input:focus, .control .archive-tools select:focus { border-color: rgba(210, 255, 90, .6); outline: none }
+.control .archive-year h2 { font: 400 13px/1 var(--mono); letter-spacing: 2px; color: var(--amber); padding-top: 24px }
+.control .archive-row { position: relative; transition: background .2s, padding .2s }
+.control .archive-row time { font-family: var(--mono); color: var(--muted) }
+.control .archive-row:hover { background: linear-gradient(90deg, rgba(210, 255, 90, .06), transparent 70%); color: var(--text) }
+.control .archive-row:hover .archive-title { color: var(--lime) }
+.control .archive-row > span:last-child { transition: transform .2s, color .2s }
+.control .archive-row:hover > span:last-child { color: var(--lime); transform: translate(2px, -2px) }
+
+/* about */
+.control .about-portrait { background: #10130e; border-color: var(--line); box-shadow: 0 30px 60px rgba(0, 0, 0, .45) }
+.control .about-text a { color: var(--lime) }
+.control .contact-list a:hover { color: var(--lime) }
+
+/* project case */
+.control .case-meta span:last-child { color: var(--lime) }
+.control .case-facts dt { font: 11px var(--mono); letter-spacing: 1.2px; color: var(--amber) }
+.control .case-next { display: block; padding: 30px; margin-top: 60px }
+.control .case-next .eyebrow { color: var(--lime) }
+.control .case-links { align-items: center }
+.control .case-links .text-link { margin-top: 0 }
+
+/* articles */
+.control .article-header h1 { font: 500 clamp(32px, 3.6vw, 48px)/1.3 var(--display); letter-spacing: -0.02em }
+.control .article-meta time { color: var(--amber) }
+.control .prose { color: #d6dbcb }
+.control .prose :is(h2, h3) { color: var(--text) }
+.control .prose h2::before { content: '//'; font: 500 .7em var(--mono); color: var(--lime); margin-right: 12px; vertical-align: .12em }
+.control .prose a { color: var(--lime); text-decoration-color: rgba(210, 255, 90, .4) }
+.control .prose a:hover { text-decoration-color: var(--lime) }
+.control .prose blockquote { background: var(--paper); border-left-color: var(--lime) }
+.control .prose :not(pre) > code { background: #1a1f16; color: #e6f5c0; padding: .12em .4em; border-radius: 3px }
+.control .prose pre { background: var(--code) !important; border: 1px solid var(--line) }
+.control .prose :is(th, td) { border-color: var(--line) }
+.control .article-toc a:hover { color: var(--lime) }
+
+/* search */
+.control .search-box { background: var(--paper); border-color: var(--line) }
+.control .search-box:focus { border-color: rgba(210, 255, 90, .6); outline: none; box-shadow: 0 0 0 4px rgba(210, 255, 90, .08) }
+.control .search-result:hover h2 { color: var(--lime) }
+.control .search-result mark { background: rgba(210, 255, 90, .2); color: var(--text) }
+
+/* footer */
+.control .site-footer { border-top-color: var(--line) }
+
+@media (max-width: 850px) {
+  .ws-grid { grid-template-columns: 1fr }
+  .ws-card { min-height: 0 }
+  .ws-card h2 { margin-top: 18px }
+}
+@media (max-width: 560px) {
+  .control .page-heading { padding: 48px 0 36px }
+  .control .page-heading h1 { font-size: clamp(38px, 11vw, 52px); margin: 22px 0 }
+  .control .page-heading > p:last-child:not(.eyebrow) { font-size: 16px }
+  .ws-card { padding: 26px 24px }
+}

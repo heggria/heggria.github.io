@@ -2,20 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import repositories from '../data/repositories.json'
 const descriptions: Record<string,string> = {
-  taskflow:'给 coding agent 编排任务，验证任务图，查看执行记录，恢复、回放或增量重算。当前发布为 beta。',
-  'heggria.github.io':'这个网站。Astro 静态站点，使用 Pagefind 做全文搜索。',
+  'heggria.github.io':'这个网站。Astro 静态站点，首页数据每小时从 agent 队伍的真实记录生成。',
   heggria:'GitHub 个人主页，包含工作流 SVG 动画和自动更新的文章、发布记录。',
 }
-const main = ['taskflow'].map(name=>repositories.find(r=>r.name===name)!)
-const infrastructure = repositories.filter(r=>!r.archived&&!r.fork&&!main.includes(r))
+const sites = repositories.filter(r=>!r.archived&&!r.fork&&r.name!=='taskflow')
 ---
-<BaseLayout title="项目与仓库 — Heggria" description="个人开源项目和公开仓库目录。">
+<BaseLayout title="项目与仓库 — Heggria" description="OpenDesign 核心开发者 Heggria 的项目：OpenDesign 与个人开源项目 taskflow。">
   <div class="page-width">
-    <header class="page-heading work-intro"><p class="eyebrow">WORK / REPOSITORIES</p><h1>想法落到代码里。</h1><p>正在做 taskflow。这里保留项目的当前状态、使用入口与源码。</p></header>
-    <div class="work-case-banner"><div><p class="eyebrow">SELECTED CASE / TASKFLOW</p><h2>让多步任务可以检查、恢复和重算。</h2><p>从交互实验开始，看看这个工具背后的设计。</p></div><a class="text-link" href="/work/taskflow/">查看项目案例 <span aria-hidden="true">↗</span></a></div>
-    <section class="work-group"><h2>个人项目</h2>{main.map(r=><div class="work-repo"><h3><a href={r.url}>{r.name} ↗</a></h3><div><p>{descriptions[r.name]}</p>{r.homepage&&<a class="text-link repo-demo" href={r.homepage}>打开网站 ↗</a>}</div><span class="repo-kind">{r.language}</span></div>)}</section>
-    <section class="work-group"><h2>工作</h2><div class="work-repo"><h3><a href="https://github.com/nexu-io/open-design">OpenDesign ↗</a></h3><p>我目前所在的团队，做开源、本地优先的设计工具。它是公司的项目。</p><span class="repo-kind">团队项目</span></div></section>
-    <section class="work-group"><h2>站点与分发</h2>{infrastructure.map(r=><div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name]}</span></div>)}</section>
+    <header class="page-heading"><p class="eyebrow">WORK / 在做的事</p><h1>想法落到<em>代码里。</em></h1><p>OpenDesign 是我投入最多的地方，taskflow 是我自己的开源项目。代码由一队 agent 并行写、跨厂商审查，凭证据合进 main。</p></header>
+    <div class="ws-grid">
+      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">01 / CORE DEVELOPER</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>开源、本地优先的设计工具，GitHub 11 万+ Star。我是核心开发者之一。</p><small>团队项目 · nexu-io/open-design</small></a>
+      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">02 / 个人开源</span><h2>taskflow <sup>v1.0</sup></h2><p>给 coding agent 的声明式工作流运行时：验证任务图、恢复、回放、增量重算。1.0 带上了 Control Plane 和本地 WebUI。</p><small>设计案例与源码 ↗</small></a>
+    </div>
+    <section class="work-group"><h2>站点与分发</h2>{sites.map(r=><div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name]}</span></div>)}</section>
     <p class="repo-note">公开仓库目录核对于 2026-12-01，共 {repositories.length} 个。<a href="https://github.com/heggria?tab=repositories">查看 GitHub 上的最新状态 ↗</a></p>
   </div>
 </BaseLayout>
