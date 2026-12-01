@@ -13,7 +13,7 @@ const snapshot = fleet.generated_at.replace('T', ' ').slice(0, 16)
 const since = fleet.since ? fleet.since.slice(5) : ''
 const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'main']
 ---
-<BaseLayout variant="control" title="Heggria — 一个人，一队 agent" description="Heggria，OpenDesign 核心开发者。经营一支多厂商 coding agent 队伍：并行写代码，跨厂商审查，凭证据合进 main。">
+<BaseLayout title="Heggria — 一个人，一队 agent" description="Heggria，OpenDesign 核心开发者。经营一支多厂商 coding agent 队伍：并行写代码，跨厂商审查，凭证据合进 main。">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
