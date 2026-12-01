@@ -111,9 +111,10 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
   .cr-lede a { border-bottom: 1px solid var(--lime) }
   .cr-crew { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 12px }
   .cr-crew li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 10px 14px; font-size: 13px }
-  .cr-crew i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: pulse 2.4s ease-in-out infinite }
-  .cr-crew li:nth-child(2) i { animation-delay: .6s } .cr-crew li:nth-child(3) i { animation-delay: 1.2s }
-  .cr-crew li.human i { background: var(--amber); box-shadow: 0 0 10px var(--amber) }
+  .cr-crew i { --c: var(--lime); width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); animation: pulse 2.4s ease-in-out infinite }
+  .cr-crew li:nth-child(1) i { --c: #ffa36b }
+  .cr-crew li:nth-child(2) i { animation-delay: .6s } .cr-crew li:nth-child(3) i { --c: #86e8ff; animation-delay: 1.2s }
+  .cr-crew li.human i { --c: #f4f6ee; animation: none }
   .cr-crew span { color: var(--muted) }
   @keyframes pulse { 50% { opacity: .35 } }
 

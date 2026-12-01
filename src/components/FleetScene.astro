@@ -6,179 +6,281 @@ const { blocked } = Astro.props
 ---
 <div class="fleet-scene" data-blocked={blocked} aria-hidden="true">
   <canvas></canvas>
+  <span class="fleet-tag" data-tag="gate">GATE · 跨厂商审查</span>
+  <span class="fleet-tag main" data-tag="main">main</span>
   <div class="fleet-legend">
-    <span><i style="--c:#ff9b5e"></i>Claude Code</span>
+    <span><i style="--c:#ffa36b"></i>Claude Code</span>
     <span><i style="--c:#d2ff5a"></i>Codex</span>
-    <span><i style="--c:#7fe7ff"></i>Antigravity</span>
-    <span><i style="--c:#ff5a4f"></i>被门禁拦下</span>
+    <span><i style="--c:#86e8ff"></i>Antigravity</span>
+    <span><i style="--c:#ff4d3d"></i>被门禁拦下 {Math.round(blocked * 100)}%</span>
   </div>
 </div>
 
 <style>
   .fleet-scene { position: absolute; inset: 0; pointer-events: none }
-  .fleet-scene canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease }
+  .fleet-scene canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease }
   .fleet-scene.ready canvas { opacity: 1 }
-  .fleet-legend { position: absolute; right: 4vw; bottom: 18px; display: flex; gap: 16px; font: 11px ui-monospace, Menlo, monospace; color: #8f9a86; letter-spacing: .5px }
-  .fleet-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); margin-right: 7px }
-  @media (max-width: 560px) { .fleet-legend { display: none } }
+  .fleet-tag { position: absolute; left: 0; top: 0; font: 10px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.4px; color: #9aa68f; white-space: nowrap; opacity: 0; transition: opacity 1s ease 1s; padding-left: 14px }
+  .fleet-tag::before { content: ''; position: absolute; left: 0; top: 50%; width: 8px; height: 1px; background: currentColor }
+  .fleet-tag.main { color: #d2ff5a; font-size: 11px }
+  .fleet-scene.ready .fleet-tag { opacity: 1 }
+  .fleet-legend { position: absolute; right: 4vw; bottom: 18px; display: flex; gap: 18px; font: 10.5px ui-monospace, 'SF Mono', Menlo, monospace; color: #7f8a76; letter-spacing: .6px }
+  .fleet-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); margin-right: 8px; vertical-align: 1px }
+  @media (max-width: 560px) { .fleet-legend, .fleet-tag[data-tag='gate'] { display: none } }
 </style>
 
 <script>
   import {
-    AdditiveBlending, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Float32BufferAttribute, Fog,
-    Group, Line, LineSegments, LineBasicMaterial, LineDashedMaterial, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene,
-    Sprite, SpriteMaterial, TorusGeometry, Vector3, WebGLRenderer, BoxGeometry,
+    ACESFilmicToneMapping, AdditiveBlending, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Group,
+    PerspectiveCamera, Points, Quaternion, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
   } from 'three'
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+  import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+  import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
-  const root = document.querySelector<HTMLElement>('.fleet-scene')
-  const canvas = root?.querySelector('canvas')
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  function glowTexture() {
-    const c = document.createElement('canvas'); c.width = c.height = 64
-    const g = c.getContext('2d')!
-    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(.25, 'rgba(255,255,255,.55)'); grad.addColorStop(1, 'rgba(255,255,255,0)')
-    g.fillStyle = grad; g.fillRect(0, 0, 64, 64)
-    return new CanvasTexture(c)
+  // soft round points, size in world units, per-point colour/alpha, optional flow along the trunk
+  function glowMaterial(pixelRatio: number) {
+    return new ShaderMaterial({
+      transparent: true, depthWrite: false, blending: AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uScale: { value: 1000 * pixelRatio }, uFog: { value: new Vector2(26, 52) } },
+      vertexShader: `
+        attribute float size; attribute float alpha; attribute vec3 tint; attribute float flow;
+        uniform float uTime; uniform float uScale; uniform vec2 uFog;
+        varying vec3 vColor; varying float vAlpha;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float depth = -mv.z;
+          float fog = 1.0 - smoothstep(uFog.x, uFog.y, depth);
+          float pulse = flow > 0.0 ? 0.35 + 1.6 * pow(fract(flow * 6.0 - uTime * 0.45), 10.0) : 1.0;
+          vColor = tint; vAlpha = alpha * fog * pulse;
+          gl_PointSize = size * uScale / depth;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying vec3 vColor; varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - 0.5) * 2.0;
+          float a = pow(clamp(1.0 - d, 0.0, 1.0), 1.8) * vAlpha;
+          if (a < 0.003) discard;
+          gl_FragColor = vec4(vColor * a, a);
+        }`,
+    })
   }
 
-  if (root && canvas) {
-    let renderer: WebGLRenderer | null = null
-    try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }) } catch { renderer = null }
-    if (renderer) start(root, canvas, renderer)
+  class Cloud {
+    geo = new BufferGeometry(); pos: Float32Array; tint: Float32Array; size: Float32Array; alpha: Float32Array; flow: Float32Array; n = 0
+    constructor(public max: number) {
+      this.pos = new Float32Array(max * 3); this.tint = new Float32Array(max * 3)
+      this.size = new Float32Array(max); this.alpha = new Float32Array(max); this.flow = new Float32Array(max)
+      this.geo.setAttribute('position', new BufferAttribute(this.pos, 3)); this.geo.setAttribute('tint', new BufferAttribute(this.tint, 3))
+      this.geo.setAttribute('size', new BufferAttribute(this.size, 1)); this.geo.setAttribute('alpha', new BufferAttribute(this.alpha, 1))
+      this.geo.setAttribute('flow', new BufferAttribute(this.flow, 1))
+    }
+    push(p: Vector3, c: Color, size: number, alpha: number, flow = 0) {
+      if (this.n >= this.max) return
+      const i = this.n++
+      this.pos[i * 3] = p.x; this.pos[i * 3 + 1] = p.y; this.pos[i * 3 + 2] = p.z
+      this.tint[i * 3] = c.r; this.tint[i * 3 + 1] = c.g; this.tint[i * 3 + 2] = c.b
+      this.size[i] = size; this.alpha[i] = alpha; this.flow[i] = flow
+    }
+    commit() {
+      this.geo.setDrawRange(0, this.n)
+      for (const k of ['position', 'tint', 'size', 'alpha', 'flow']) (this.geo.getAttribute(k) as BufferAttribute).needsUpdate = true
+    }
   }
 
   function start(root: HTMLElement, canvas: HTMLCanvasElement, renderer: WebGLRenderer) {
     const blocked = Number(root.dataset.blocked) || 0.5
     const small = matchMedia('(max-width: 560px)').matches
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const dpr = Math.min(devicePixelRatio, small ? 1.75 : 2)
+    renderer.setPixelRatio(dpr)
+    renderer.toneMapping = ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.1
+    renderer.setClearColor(0x000000, 0)
+
     const scene = new Scene()
-    scene.fog = new Fog(0x0c0e0b, 18, 40)
-    const camera = new PerspectiveCamera(38, 1, .1, 100)
-    const yard = new Group(); yard.rotation.y = -0.55; scene.add(yard)
-    const glow = glowTexture()
+    const camera = new PerspectiveCamera(36, 1, .1, 100)
+    const yard = new Group(); yard.rotation.y = -0.32; scene.add(yard)
+    const mat = glowMaterial(dpr)
 
-    // floor grid of short dashes
-    const seg: number[] = []
-    for (let x = -14; x <= 16; x += 1) for (let z = -10; z <= 10; z += 1) seg.push(x - .05, -1.6, z, x + .05, -1.6, z)
-    const segGeo = new BufferGeometry(); segGeo.setAttribute('position', new Float32BufferAttribute(seg, 3))
-    yard.add(new LineSegments(segGeo, new LineBasicMaterial({ color: 0x323b2c })))
+    const LIME = new Color(0xd2ff5a), DIM = new Color(0x6f7d63), RED = new Color(0xff4d3d), WHITE = new Color(0xffffff)
+    const vendors = [new Color(0xffa36b), new Color(0xd2ff5a), new Color(0x86e8ff)]
 
-    // main trunk
-    const trunk = new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(6, 0, 0), new Vector3(15, 0, 0)])
-    const trunkLine = new Line(new BufferGeometry().setFromPoints(trunk.getPoints(80)), new LineBasicMaterial({ color: 0xd2ff5a, transparent: true, opacity: .9 }))
-    yard.add(trunkLine)
-    const mainBeacon = new Sprite(new SpriteMaterial({ map: glow, color: 0xd2ff5a, blending: AdditiveBlending, depthWrite: false }))
-    mainBeacon.position.set(15, 0, 0); mainBeacon.scale.setScalar(1.6); yard.add(mainBeacon)
-
-    // worktree branches that bend into the trunk, each with a gate ring
+    // ---- static: ground, tracks, trunk, merge point ----
+    const statics = new Cloud(9000)
+    const p = new Vector3()
+    for (let x = -16; x <= 18; x += .9) for (let z = -12; z <= 12; z += .9) {
+      const r = Math.hypot(x - 1, z) / 18
+      statics.push(p.set(x, -2.4, z), DIM, .05, .4 * Math.max(0, 1 - r * r))
+    }
+    const trunk = new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(7, 0, 0), new Vector3(16, 0, 0)])
+    for (let i = 0; i <= 420; i++) { const t = i / 420; trunk.getPointAt(t, p); statics.push(p, LIME, .075, .9 * (1 - Math.max(0, t - .7) / .3), t + .001) }
     const lanes = small ? 5 : 7
-    const branches: { curve: CatmullRomCurve3; gateT: number; ring: Mesh; flash: number }[] = []
+    const branches: { curve: CatmullRomCurve3; gateT: number; gate: Vector3; flash: number; ripple: number; rippleRed: boolean }[] = []
     for (let i = 0; i < lanes; i++) {
       const k = i / (lanes - 1) - .5
-      const y = Math.sin(i * 1.7) * 2
-      const z = k * 15
+      const y = Math.sin(i * 1.7) * .7, z = k * 16
       const curve = new CatmullRomCurve3([
-        new Vector3(-13, y, z), new Vector3(-8, y * .8, z * .85), new Vector3(-4, y * .45, z * .45), new Vector3(-1.2, y * .1, z * .1), new Vector3(0, 0, 0),
+        new Vector3(-14, y, z), new Vector3(-9, y * .8, z * .85), new Vector3(-4.5, y * .45, z * .45), new Vector3(-1.3, y * .1, z * .1), new Vector3(0, 0, 0),
       ])
-      const line = new Line(new BufferGeometry().setFromPoints(curve.getPoints(90)), new LineDashedMaterial({ color: 0x5d6b52, dashSize: .25, gapSize: .18, transparent: true, opacity: .8 }))
-      line.computeLineDistances(); yard.add(line)
-      const gateT = .62
-      const ring = new Mesh(new TorusGeometry(.55, .04, 8, 48), new MeshBasicMaterial({ color: 0xd2ff5a, transparent: true, opacity: .75 }))
-      const p = curve.getPointAt(gateT), tangent = curve.getTangentAt(gateT)
-      ring.position.copy(p); ring.lookAt(p.clone().add(tangent)); yard.add(ring)
-      branches.push({ curve, gateT, ring, flash: 0 })
+      for (let j = 0; j <= 260; j++) { const t = j / 260; curve.getPointAt(t, p); statics.push(p, DIM, .055, .95 * Math.min(1, t * 2.2)) }
+      const gateT = .34 + .2 * ((i * 3) % lanes) / lanes
+      branches.push({ curve, gateT, gate: curve.getPointAt(gateT), flash: 0, ripple: 0, rippleRed: false })
+    }
+    statics.push(new Vector3(0, 0, 0), WHITE, .5, .9)
+    statics.commit()
+    yard.add(new Points(statics.geo, mat))
+
+    // ---- dynamic: gate rings, ripples, trains with trails ----
+    const RING = 48, TRAIL = 22
+    const count = small ? 16 : 30
+    const dyn = new Cloud(lanes * RING * 2 + count * TRAIL + 8)
+    yard.add(new Points(dyn.geo, mat))
+    // gate rings face the camera so they read as clean circles from any angle
+    const u = new Vector3(1, 0, 0), v = new Vector3(0, 1, 0), toLocal = new Quaternion()
+    function faceCamera() {
+      toLocal.copy(yard.quaternion).invert()
+      u.setFromMatrixColumn(camera.matrixWorld, 0).applyQuaternion(toLocal)
+      v.setFromMatrixColumn(camera.matrixWorld, 1).applyQuaternion(toLocal)
     }
 
-    // trains
-    const vendors = [new Color(0xff9b5e), new Color(0xd2ff5a), new Color(0x7fe7ff)]
-    const red = new Color(0xff5a4f)
-    type Train = { lane: number; t: number; speed: number; color: Color; state: 'run' | 'blocked' | 'main'; pass: boolean; back: number; body: Mesh; halo: Sprite }
-    const trains: Train[] = []
-    const count = small ? 12 : 22
-    const bodyGeo = new BoxGeometry(.7, .16, .16)
-    for (let i = 0; i < count; i++) {
-      const color = vendors[i % 3].clone()
-      const body = new Mesh(bodyGeo, new MeshBasicMaterial({ color }))
-      const halo = new Sprite(new SpriteMaterial({ map: glow, color, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: .8 }))
-      halo.scale.setScalar(1.5)
-      yard.add(body, halo)
-      const tr: Train = { lane: i % lanes, t: Math.random() * .6, speed: .045 + Math.random() * .03, color, state: 'run', pass: Math.random() > blocked, back: 0, body, halo }
-      trains.push(tr)
+    type Train = { lane: number; t: number; speed: number; color: Color; state: 'run' | 'blocked' | 'main'; pass: boolean; fade: number }
+    const newTrain = (spread: boolean): Train => ({
+      lane: (Math.random() * lanes) | 0, t: spread ? Math.random() * .6 : 0, speed: .05 + Math.random() * .035,
+      color: vendors[(Math.random() * 3) | 0].clone(), state: 'run', pass: Math.random() > blocked, fade: 1,
+    })
+    const trains: Train[] = Array.from({ length: count }, () => newTrain(true))
+
+    const q = new Vector3(), col = new Color()
+    function trainPoint(tr: Train, back: number, out: Vector3) {
+      const b = branches[tr.lane].curve
+      if (tr.state === 'main') {
+        const tl = trunk.getLength(), bl = b.getLength()
+        const s = tr.t * tl - back
+        return s >= 0 ? trunk.getPointAt(s / tl, out) : b.getPointAt(Math.max(0, 1 + s / bl), out)
+      }
+      return b.getPointAt(Math.min(1, Math.max(0, tr.t - back / b.getLength())), out)
     }
 
-    const pos = new Vector3(), ahead = new Vector3()
-    function place(tr: Train) {
-      if (tr.state === 'main') { trunk.getPointAt(Math.min(tr.t, 1), pos); trunk.getPointAt(Math.min(tr.t + .01, 1), ahead) }
-      else { const c = branches[tr.lane].curve; c.getPointAt(Math.min(tr.t, 1), pos); c.getPointAt(Math.min(tr.t + .01, 1), ahead) }
-      tr.body.position.copy(pos); tr.body.lookAt(ahead); tr.body.rotateY(Math.PI / 2)
-      tr.halo.position.copy(pos)
-    }
-    function respawn(tr: Train) {
-      tr.lane = (Math.random() * lanes) | 0; tr.t = 0; tr.state = 'run'; tr.pass = Math.random() > blocked; tr.back = 0
-      tr.color.copy(vendors[(Math.random() * 3) | 0])
-      ;(tr.body.material as MeshBasicMaterial).color.copy(tr.color); tr.halo.material.color.copy(tr.color); tr.halo.material.opacity = .8
-    }
-
-    function step(dt: number) {
-      for (const tr of trains) {
-        const b = branches[tr.lane]
+    function step(dt: number, time: number) {
+      for (let i = 0; i < trains.length; i++) {
+        const tr = trains[i], b = branches[tr.lane]
         if (tr.state === 'run') {
+          const before = tr.t
           tr.t += tr.speed * dt
-          if (tr.t >= b.gateT && !tr.pass) { tr.state = 'blocked'; tr.back = 1.4; b.flash = 1; (tr.body.material as MeshBasicMaterial).color.copy(red); tr.halo.material.color.copy(red) }
-          else if (tr.t >= 1) { tr.state = 'main'; tr.t = 0 }
+          if (before < b.gateT && tr.t >= b.gateT) {
+            if (tr.pass) { if (b.ripple === 0) { b.ripple = .001; b.rippleRed = false } }
+            else { tr.state = 'blocked'; tr.t = b.gateT; b.flash = 1; b.ripple = .001; b.rippleRed = true }
+          }
+          if (tr.state === 'run' && tr.t >= 1) { tr.state = 'main'; tr.t = 0 }
         } else if (tr.state === 'blocked') {
-          tr.t -= tr.speed * dt * .9; tr.back -= dt
-          tr.halo.material.opacity = Math.max(0, tr.back / 1.4) * .8
-          if (tr.back <= 0) respawn(tr)
+          tr.fade -= dt * .9; tr.color.lerp(RED, Math.min(1, dt * 6)); tr.t -= tr.speed * dt * .5
+          if (tr.fade <= 0) trains[i] = newTrain(false)
         } else {
-          tr.t += tr.speed * .55 * dt
-          if (tr.t >= 1) respawn(tr)
+          tr.t += tr.speed * .38 * dt
+          if (tr.t > .9) tr.fade = Math.max(0, (1 - tr.t) / .1)
+          if (tr.t >= 1) trains[i] = newTrain(false)
         }
-        place(tr)
       }
       for (const b of branches) {
-        b.flash = Math.max(0, b.flash - dt * 1.6)
-        const m = b.ring.material as MeshBasicMaterial
-        m.color.setRGB(.82 + .18 * b.flash, 1 - .65 * b.flash, .35 - .04 * b.flash)
-        b.ring.scale.setScalar(1 + b.flash * .35)
+        b.flash = Math.max(0, b.flash - dt * 1.4)
+        if (b.ripple > 0) { b.ripple += dt * 1.1; if (b.ripple > 1) b.ripple = 0 }
       }
-      mainBeacon.scale.setScalar(1.5 + Math.sin(performance.now() / 500) * .15)
+
+      dyn.n = 0
+      faceCamera()
+      branches.forEach((b) => {
+        col.copy(LIME).lerp(RED, b.flash)
+        for (let k = 0; k < RING; k++) {
+          const a = (k / RING) * Math.PI * 2
+          q.copy(b.gate).addScaledVector(u, Math.cos(a) * .46).addScaledVector(v, Math.sin(a) * .46)
+          dyn.push(q, col, .07, .5 + .5 * b.flash + .25 * Math.sin(a * 3 + time * 2) ** 2)
+        }
+        if (b.ripple > 0) {
+          const r = .46 + b.ripple * 1.5, al = (1 - b.ripple) ** 2 * (b.rippleRed ? .9 : .3)
+          for (let k = 0; k < RING; k++) {
+            const a = (k / RING) * Math.PI * 2
+            q.copy(b.gate).addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r)
+            dyn.push(q, b.rippleRed ? RED : LIME, .06, al)
+          }
+        }
+      })
+      for (const tr of trains) {
+        for (let k = 0; k < TRAIL; k++) {
+          const f = k / TRAIL
+          trainPoint(tr, f * 1.5, q)
+          col.copy(tr.color).lerp(WHITE, k === 0 ? .55 : 0)
+          dyn.push(q, col, k === 0 ? .2 : .11 * (1 - f) + .02, (k === 0 ? 1 : (1 - f) ** 1.6 * .75) * tr.fade)
+        }
+      }
+      dyn.commit()
+      mat.uniforms.uTime.value = time
     }
 
-    let pointerX = 0, pointerY = 0
-    addEventListener('pointermove', (e) => { pointerX = e.clientX / innerWidth - .5; pointerY = e.clientY / innerHeight - .5 }, { passive: true })
+    // ---- post: bloom ----
+    const composer = new EffectComposer(renderer)
+    composer.addPass(new RenderPass(scene, camera))
+    const bloom = new UnrealBloomPass(new Vector2(1, 1), .95, .55, 0)
+    composer.addPass(bloom)
+    composer.addPass(new OutputPass())
 
+    const tags = [...root.querySelectorAll<HTMLElement>('[data-tag]')]
+    const anchor: Record<string, Vector3> = { gate: branches[0].gate, main: trunk.getPointAt(.86) }
+    const proj = new Vector3()
+    let W = 1, H = 1
+    function placeTags() {
+      for (const el of tags) {
+        proj.copy(anchor[el.dataset.tag!]).applyMatrix4(yard.matrixWorld).project(camera)
+        el.style.transform = `translate(${((proj.x + 1) / 2) * W + (el.dataset.tag === 'gate' ? 34 : 18)}px, ${((1 - proj.y) / 2) * H - 5}px)`
+      }
+    }
+
+    let px = 0, py = 0, tx = 0, ty = 0
+    addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5 }, { passive: true })
     function resize() {
-      const w = root.clientWidth, h = root.clientHeight
-      renderer.setSize(w, h, false); camera.aspect = w / h
-      camera.fov = w < 700 ? 50 : 38
+      W = root.clientWidth; H = root.clientHeight
+      renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W, H)
+      camera.aspect = W / H; camera.fov = 30
+      if (small) camera.setViewOffset(W, H * 1.3, 0, 0, W, H); else camera.setViewOffset(W * 1.3, H, 0, 0, W, H)
       camera.updateProjectionMatrix()
+      mat.uniforms.uScale.value = (H * dpr / 2) * camera.projectionMatrix.elements[5]
     }
     resize(); addEventListener('resize', resize)
 
-    let angle = 0
+    const target = new Vector3(small ? -1 : -1.5, 0, small ? 1 : 0), dist = small ? 23 : 31
+    let clock = 0
     function frame(dt: number) {
-      angle += dt * .05
-      const r = small ? 12 : 17
-      camera.position.set(Math.sin(angle) * 3 + 1 + pointerX * 3, 10 - pointerY * 2.5, Math.cos(angle) * 2 + r)
-      camera.lookAt(small ? 1.5 : 0.5, small ? -0.4 : 0.6, 1.5)
-      renderer.render(scene, camera)
+      clock += dt
+      px += (tx - px) * Math.min(1, dt * 2); py += (ty - py) * Math.min(1, dt * 2)
+      const az = .22 * Math.sin(clock * .045) + px * .22, el = .78 + py * .08
+      camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist)
+      camera.lookAt(target)
+      yard.updateMatrixWorld()
+      composer.render()
+      placeTags()
     }
 
-    if (still) { for (const tr of trains) { tr.t = Math.random() * .9; place(tr) } frame(0); root.classList.add('ready'); return }
-    // warm up so trains are spread out on first paint
-    for (let i = 0; i < 400; i++) step(.05)
-    let visible = true, last = performance.now()
+    for (let i = 0; i < 300; i++) step(.05, i * .05)
+    if (still) { frame(0); root.classList.add('ready'); return }
+    let visible = true, last = performance.now(), time = 15
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now() }).observe(root)
     function loop(now: number) {
       requestAnimationFrame(loop)
       if (!visible || document.hidden) { last = now; return }
-      const dt = Math.min((now - last) / 1000, .05); last = now
-      step(dt); frame(dt)
+      const dt = Math.min((now - last) / 1000, .05); last = now; time += dt
+      step(dt, time); frame(dt)
     }
     requestAnimationFrame(loop)
     root.classList.add('ready')
+  }
+
+  const root = document.querySelector<HTMLElement>('.fleet-scene')
+  const canvas = root?.querySelector('canvas')
+  if (root && canvas) {
+    let renderer: WebGLRenderer | null = null
+    try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }) } catch { renderer = null }
+    if (renderer) start(root, canvas, renderer)
   }
 </script>
