@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
 import { published, newestFirst, formatDate, postLink } from '../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
@@ -15,6 +16,7 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
 <BaseLayout variant="control" title="Heggria — 一个人，一队 agent" description="Heggria，OpenDesign 核心开发者。经营一支多厂商 coding agent 队伍：并行写代码，跨厂商审查，凭证据合进 main。">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
+      <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
       <div class="cr-meta" aria-hidden="true"><span>CONTROL ROOM</span><span>SHANGHAI · UTC+8</span><span class="cr-clock" data-clock>--:--:--</span></div>
       <h1 id="cr-title">一个人，<br><em>一队 agent。</em></h1>
       <p class="cr-lede">我是 Heggria，<a href="https://github.com/nexu-io/open-design">OpenDesign</a> 核心开发者。我不把 AI 当助手：我经营一支多厂商的 agent 队伍，它们并行写代码，由另一家厂商的模型审查，凭证据合进 main。</p>
@@ -98,12 +100,14 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
   .cr { --amber: #ffb547; --lime: #d2ff5a; --red: #ff6b5a; --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; color: var(--text) }
   .mono { font-family: var(--mono) }
   .cr a { color: inherit }
-  .cr-hero { padding: 72px 0 56px }
+  .cr-hero { padding: 72px 0 56px; position: relative; min-height: 700px }
+  .cr-hero > :not(.cr-stage) { position: relative; z-index: 1 }
+  .cr-stage { position: absolute; top: 20px; bottom: 0; right: calc(50% - 50vw); width: 60vw; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%) }
   .cr-meta { display: flex; gap: 28px; font: 11px/1 var(--mono); letter-spacing: 1.6px; color: var(--muted) }
   .cr-clock { margin-left: auto; color: var(--lime) }
-  .cr-hero h1 { font: 500 clamp(52px, 9vw, 124px)/1.02 var(--display); letter-spacing: -0.04em; margin: 40px 0 34px }
+  .cr-hero h1 { font: 500 clamp(52px, 8vw, 112px)/1.02 var(--display); letter-spacing: -0.04em; margin: 40px 0 34px }
   .cr-hero h1 em { font-style: normal; color: var(--lime) }
-  .cr-lede { max-width: 720px; font-size: 18px; line-height: 1.9; color: #c9cfbf }
+  .cr-lede { max-width: 600px; font-size: 18px; line-height: 1.9; color: #c9cfbf }
   .cr-lede a { border-bottom: 1px solid var(--lime) }
   .cr-crew { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 12px }
   .cr-crew li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 10px 14px; font-size: 13px }
@@ -187,7 +191,9 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
     .board-row .mono { font-size: 16px }
   }
   @media (max-width: 560px) {
-    .cr-hero { padding: 40px 0 36px }
+    .cr-hero { padding: 40px 0 36px; min-height: 0; display: flex; flex-direction: column }
+    .cr-meta { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-crew { order: 4 }
+    .cr-stage { order: 2; position: relative; inset: auto; height: 300px; width: auto; margin: 0 -20px 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent) }
     .cr-meta { gap: 14px; font-size: 10px }
     .cr-meta span:nth-child(2) { display: none }
     .cr-lede { font-size: 16px }
