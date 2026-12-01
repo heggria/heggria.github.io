@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T00:31+08:00",
+  "generated_at": "2026-12-02T01:31+08:00",
   "since": "2026-11-16",
   "gate": {
     "reviews": 229,
@@ -16,7 +16,7 @@
     "codex": 279,
     "claude": 65
   },
-  "sessions_14d": 696,
+  "sessions_14d": 695,
   "departures": [
     {
       "train": "1201-06",
