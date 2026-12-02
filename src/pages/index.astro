@@ -15,6 +15,7 @@ const snapshot = fleet.generated_at.replace('T', ' ').slice(5, 16)
 const since = fleet.since ? fleet.since.slice(5).replace('-', ' 月 ') + ' 日' : ''
 const stations = ['一个想法', '拆成小事', 'AI 动手', '互相审查', '留下凭据', '搭车', '合进主干']
 const lifeItems: { title: string; text: string; href?: string }[] = life.items
+const route: { city: string; note: string }[] = life.route ?? []
 ---
 <BaseLayout title="Heggria — 和 AI 搭档们一起写代码" description="Heggria，OpenDesign 核心开发者，在上海和几位 AI 搭档一起写代码。这里记着我们一起做事的样子，和一路上想明白的事。">
   <div class="cr page-width">
@@ -91,6 +92,12 @@ const lifeItems: { title: string; text: string; href?: string }[] = life.items
     {lifeItems.length > 0 && (
       <section class="cr-life" aria-labelledby="life-title">
         <div class="cr-label"><h2 id="life-title">工作<em>之外</em></h2></div>
+        {life.intro && <p class="life-intro">{life.intro}</p>}
+        {route.length > 0 && (
+          <ol class="life-route" aria-label="住过的城市">
+            {route.map((r, i) => <li class={i === route.length - 1 ? 'now' : undefined}><i></i><b>{r.city}</b><span>{r.note}</span></li>)}
+          </ol>
+        )}
         <div class="life-grid">{lifeItems.map((it) => it.href ? <a href={it.href}><h3>{it.title}</h3><p>{it.text}</p></a> : <div><h3>{it.title}</h3><p>{it.text}</p></div>)}</div>
       </section>
     )}
@@ -193,7 +200,16 @@ const lifeItems: { title: string; text: string; href?: string }[] = life.items
   .cr .cr-card.tf, .cr .cr-card.tf:hover { background: var(--hi); border-color: var(--hi); color: var(--on-hi) }
   .cr-card.tf > span, .cr-card.tf small, .cr-card.tf p, .cr-card.tf h3 { color: var(--on-hi) }
 
-  .life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px }
+  .life-intro { font-size: 17px; line-height: 1.95; max-width: 620px; margin: -8px 0 40px }
+  .life-route { list-style: none; padding: 0; margin: 0 0 44px; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; max-width: 860px }
+  .life-route::before { content: ''; position: absolute; left: 8px; right: 33%; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, var(--hi) 0 8px, transparent 8px 14px); opacity: .55 }
+  .life-route li { position: relative; display: flex; flex-direction: column; gap: 6px }
+  .life-route i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hi); background: var(--bg); margin-bottom: 12px }
+  .life-route li.now i { background: var(--hi); box-shadow: 0 0 0 6px var(--hi-soft) }
+  .life-route b { font: 500 30px/1.2 var(--display) }
+  .life-route span { font-size: 13px; color: var(--muted) }
+  .life-route li.now span { color: var(--hi) }
+  .life-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 860px }
   .life-grid > * { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px }
   .life-grid h3 { font: 500 20px var(--display); margin-bottom: 8px }
   .life-grid p { font-size: 14.5px; color: var(--muted); line-height: 1.85 }
@@ -255,6 +271,10 @@ const lifeItems: { title: string; text: string; href?: string }[] = life.items
     .cr-note-list a { grid-template-columns: 1fr 16px; gap: 6px 12px }
     .cr-note-list time { grid-column: 1 / -1 }
     .cr-contact { padding: 30px 22px; border-radius: 18px }
+    .life-intro { font-size: 16px }
+    .life-route b { font-size: 24px }
+    .life-grid { grid-template-columns: 1fr; gap: 10px }
+    .life-grid > * { padding: 18px 20px }
   }
   @media (prefers-reduced-motion: reduce) { .track-train, .cr-crew i, .s-boarding .status i { animation: none } }
 </style>

@@ -1,4 +1,14 @@
 {
-  "_note": "Things outside work for the home page. Empty list = the section stays hidden. Only add what Heggria provided.",
-  "items": []
+  "_note": "Things outside work for the home page, in Heggria's own words (given 2026-12-02). Only add what Heggria provided.",
+  "intro": "我是深圳人，在北京待过几年，现在来到了上海。一直想多去看看这个世界。",
+  "route": [
+    { "city": "深圳", "note": "老家" },
+    { "city": "北京", "note": "待过几年" },
+    { "city": "上海", "note": "现在" }
+  ],
+  "items": [
+    { "title": "自驾", "text": "喜欢自驾旅游，开着车去没去过的地方。" },
+    { "title": "耳机里", "text": "平时爱听英文歌。" },
+    { "title": "头像", "text": "是我以前很喜欢的一部 galgame 的主角。" }
+  ]
 }
