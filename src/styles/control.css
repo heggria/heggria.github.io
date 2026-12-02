@@ -7,6 +7,9 @@
 }
 .control ::selection { background: var(--lime); color: #0c0e0b }
 
+/* decorative backdrops overhang their headings; WebKit ignores overflow:clip on body, so clip here (hidden for Safari < 16) */
+.control .page-width { overflow-x: hidden; overflow-x: clip }
+
 /* header */
 .control .site-header nav a { transition: color .2s }
 .control .site-header nav a[aria-current=page] { color: var(--lime) }

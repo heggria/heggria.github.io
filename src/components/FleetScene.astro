@@ -17,7 +17,7 @@ const { blocked } = Astro.props
 </div>
 
 <style>
-  .fleet-scene { position: absolute; inset: 0; pointer-events: none }
+  .fleet-scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
   .fleet-scene canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease }
   .fleet-scene.ready canvas { opacity: 1 }
   .fleet-tag { position: absolute; left: 0; top: 0; font: 10px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.4px; color: #9aa68f; white-space: nowrap; opacity: 0; transition: opacity 1s ease 1s; padding-left: 14px }
@@ -26,6 +26,7 @@ const { blocked } = Astro.props
   .fleet-scene.ready .fleet-tag { opacity: 1 }
   .fleet-legend { position: absolute; right: 4vw; bottom: 18px; display: flex; gap: 18px; font: 10.5px ui-monospace, 'SF Mono', Menlo, monospace; color: #7f8a76; letter-spacing: .6px }
   .fleet-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); margin-right: 8px; vertical-align: 1px }
+  @media (max-width: 1100px) { .fleet-legend { bottom: 14% } }
   @media (max-width: 560px) { .fleet-legend, .fleet-tag[data-tag='gate'] { display: none } }
 </style>
 
@@ -92,9 +93,11 @@ const { blocked } = Astro.props
 
   function start(root: HTMLElement, canvas: HTMLCanvasElement, renderer: WebGLRenderer) {
     const blocked = Number(root.dataset.blocked) || 0.5
-    const small = matchMedia('(max-width: 560px)').matches
+    // phone: compact yard; stacked: hero stage sits between title and copy (tablets, iPad portrait)
+    const phoneMQ = matchMedia('(max-width: 560px)'), stackMQ = matchMedia('(max-width: 1100px)')
+    let small = phoneMQ.matches, stacked = stackMQ.matches
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const dpr = Math.min(devicePixelRatio, small ? 1.75 : 2)
+    const dpr = Math.min(devicePixelRatio, 1.75)
     renderer.setPixelRatio(dpr)
     renderer.toneMapping = ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.1
@@ -233,7 +236,9 @@ const { blocked } = Astro.props
     function placeTags() {
       for (const el of tags) {
         proj.copy(anchor[el.dataset.tag!]).applyMatrix4(yard.matrixWorld).project(camera)
-        el.style.transform = `translate(${((proj.x + 1) / 2) * W + (el.dataset.tag === 'gate' ? 34 : 18)}px, ${((1 - proj.y) / 2) * H - 5}px)`
+        const x = ((proj.x + 1) / 2) * W + (el.dataset.tag === 'gate' ? 34 : 18), y = ((1 - proj.y) / 2) * H - 5
+        el.style.visibility = x > 0 && x + el.offsetWidth < W && y > 0 && y < H - 12 ? '' : 'hidden'
+        el.style.transform = `translate(${x}px, ${y}px)`
       }
     }
 
@@ -241,20 +246,26 @@ const { blocked } = Astro.props
     addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5 }, { passive: true })
     function resize() {
       W = root.clientWidth; H = root.clientHeight
+      if (!W || !H) return
+      small = phoneMQ.matches; stacked = stackMQ.matches
       renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W, H)
       camera.aspect = W / H; camera.fov = 30
-      if (small) camera.setViewOffset(W, H * 1.3, 0, 0, W, H); else camera.setViewOffset(W * 1.3, H, 0, 0, W, H)
+      if (stacked) camera.setViewOffset(W, H * 1.3, 0, 0, W, H); else camera.setViewOffset(W * 1.3, H, 0, 0, W, H)
       camera.updateProjectionMatrix()
       mat.uniforms.uScale.value = (H * dpr / 2) * camera.projectionMatrix.elements[5]
     }
-    resize(); addEventListener('resize', resize)
+    resize()
+    // layout can settle after this script runs (Safari) and iPads rotate: follow the element, not the window
+    new ResizeObserver(() => { resize(); if (still) frame(0) }).observe(root)
 
-    const target = new Vector3(small ? -1 : -1.5, 0, small ? 1 : 0), dist = small ? 23 : 31
+    const target = new Vector3()
     let clock = 0
     function frame(dt: number) {
       clock += dt
       px += (tx - px) * Math.min(1, dt * 2); py += (ty - py) * Math.min(1, dt * 2)
       const az = .22 * Math.sin(clock * .045) + px * .22, el = .78 + py * .08
+      target.set(stacked ? -1 : -1.5, 0, stacked ? 1 : 0)
+      const dist = small ? 23 : stacked ? 24 : 31
       camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist)
       camera.lookAt(target)
       yard.updateMatrixWorld()

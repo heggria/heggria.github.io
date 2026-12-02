@@ -191,10 +191,20 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
     .board-row { grid-template-columns: 1.1fr 1.2fr .6fr .9fr 1.1fr }
     .board-row .mono { font-size: 16px }
   }
-  @media (max-width: 560px) {
-    .cr-hero { padding: 40px 0 36px; min-height: 0; display: flex; flex-direction: column }
+  /* iPad landscape and small laptops: give the copy its own column */
+  @media (max-width: 1300px) and (min-width: 1101px) {
+    .cr-stage { width: 52vw }
+    .cr-lede { max-width: 500px }
+  }
+  /* tablets and iPad portrait: stack the hero so the scene never sits under the copy */
+  @media (max-width: 1100px) {
+    .cr-hero { min-height: 0; display: flex; flex-direction: column }
     .cr-meta { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-crew { order: 4 }
-    .cr-stage { order: 2; position: relative; inset: auto; height: 300px; width: auto; margin: 0 -20px 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent) }
+    .cr-stage { order: 2; position: relative; inset: auto; height: clamp(300px, 52vw, 460px); width: auto; margin: 0 -32px 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent) }
+  }
+  @media (max-width: 560px) {
+    .cr-hero { padding: 40px 0 36px }
+    .cr-stage { height: 300px; margin: 0 -20px 18px }
     .cr-meta { gap: 14px; font-size: 10px }
     .cr-meta span:nth-child(2) { display: none }
     .cr-lede { font-size: 16px }
