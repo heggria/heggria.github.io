@@ -17,13 +17,13 @@ const stations = ['一个想法', '拆成小事', 'AI 动手', '互相审查', '
 const lifeItems: { title: string; text: string; href?: string }[] = life.items
 const route: { city: string; note: string }[] = life.route ?? []
 ---
-<BaseLayout title="Heggria — 和 AI 搭档们一起写代码" description="Heggria，OpenDesign 核心开发者，在上海和几位 AI 搭档一起写代码。这里记着我们一起做事的样子，和一路上想明白的事。">
+<BaseLayout title="Heggria — 和 AI 搭档们一起写代码" description="Heggria，OpenDesign 核心开发者，在上海。平时和几个 AI 一起写代码，这里放我做的项目和写的文章。">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
       <p class="cr-greet"><span data-greet>你好</span><span class="sep">·</span>上海现在 <span class="cr-clock" data-clock>--:--</span></p>
       <h1 id="cr-title">我是 Heggria，<br><em>和 AI 搭档们<br class="br-m">一起写代码。</em></h1>
-      <p class="cr-lede">我在上海，是 <a href="https://github.com/nexu-io/open-design">OpenDesign</a> 的核心开发者之一。每天和几位 AI 搭档一起干活：它们写代码、互相挑错，我负责拿主意，也负责兜底。这里记着我们一起做事的样子，和我一路上想明白的一些事。</p>
+      <p class="cr-lede">我在上海，是 <a href="https://github.com/nexu-io/open-design">OpenDesign</a> 的核心开发者之一。现在写代码基本都是和几个 AI 一起：它们写、互相挑错，我来拍板，出了问题也是我兜着。这个网站放我做的项目和写的东西。</p>
       <div class="cr-crew-wrap">
         <p class="cr-crew-title">我的搭档们</p>
         <ul class="cr-crew">
@@ -56,13 +56,13 @@ const route: { city: string; note: string }[] = life.route ?? []
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
-      <div class="cr-label"><h2 id="gate-title">一些<em>诚实的</em>数字</h2><small>从 {since} 开始记</small></div>
+      <div class="cr-label"><h2 id="gate-title">最近的<em>数字</em></h2><small>从 {since} 开始记</small></div>
       <div class="gate-grid">
-        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>的代码第一轮会被另一位搭档打回来。不丢人，说明审查是真的在看。</p><small>{g.reviews} 次互相审查</small></div>
-        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>被挑出来的毛病确实是毛病，最后都修好了。</p><small>{g.findings_raised} 条审查意见</small></div>
-        <div><strong>{pct(g.train_check_pass)}<sup>%</sup></strong><p>的发车一次就过了整体检查，主干一直是好的。</p><small>{g.train_checks} 次发车检查</small></div>
-        <div><strong>{g.units_landed}</strong><p>件事做完、合进了主干，平均每件 AI 花了 {g.agent_minutes_per_unit} 分钟。</p><small>我只在需要拿主意时出现</small></div>
-        <div><strong>{fleet.sessions_14d}</strong><p>次 AI 对话，最近两周。</p><small>一半以上是搭档们自己叫上了彼此</small></div>
+        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>的代码第一轮会被另一个 AI 打回来。</p><small>{g.reviews} 次互相审查</small></div>
+        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>的审查意见确实是问题，都已经修掉。</p><small>{g.findings_raised} 条审查意见</small></div>
+        <div><strong>{pct(g.train_check_pass)}<sup>%</sup></strong><p>的发车一次就过了整体检查。</p><small>{g.train_checks} 次发车检查</small></div>
+        <div><strong>{g.units_landed}</strong><p>件事做完、合进了主干，平均每件 AI 花了 {g.agent_minutes_per_unit} 分钟。</p><small>需要拍板时才叫我</small></div>
+        <div><strong>{fleet.sessions_14d}</strong><p>次 AI 对话，最近两周。</p><small>一半以上是 AI 自己开的</small></div>
         <div><strong>{fleet.delegate.runs}</strong><p>次派活：同一份任务说明，交给不同的搭档。</p><small>Codex {fleet.delegate.codex} 次 · Claude {fleet.delegate.claude} 次</small></div>
       </div>
     </section>
@@ -76,7 +76,7 @@ const route: { city: string; note: string }[] = life.route ?? []
       <div class="track-notes">
         <p><em>各干各的</em>每件小事有自己的分支和工作区，几位搭档同时干活，也不会互相踩脚。</p>
         <p><em>互相把关</em>先跑自动检查，再请另一家的模型看改动。过了就留一张凭据，和那次提交绑在一起。</p>
-        <p><em>有事叫醒</em>PR、CI、评审和消息汇到一处，该谁接手就叫醒谁。我不用一直盯着屏幕。</p>
+        <p><em>有事叫醒</em>PR、CI、评审和消息汇到一处，该谁接手就叫醒谁。</p>
         <p><em>共同记忆</em>所有机器上的搭档共用一份记忆，每一条都写着什么时候核实过、什么时候过期。</p>
       </div>
     </section>
@@ -109,7 +109,7 @@ const route: { city: string; note: string }[] = life.route ?? []
 
     <section class="cr-contact">
       <h2>想聊聊的话，<em>写信给我。</em></h2>
-      <p>你也在和 AI 搭档一起干活、卡在某个地方，或者只是读到这里想打个招呼，都欢迎来信。带一个具体的问题来最好：一个复现、一个原型，或者一个还没想清楚的决定。</p>
+      <p>在和 AI 一起干活、遇到了问题，或者就是想打个招呼，都可以给我写信。</p>
       <a href="mailto:bshengtao@gmail.com">bshengtao@gmail.com ↗</a>
     </section>
   </div>
