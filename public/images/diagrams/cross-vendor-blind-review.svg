@@ -1,0 +1,110 @@
+<!--
+Brief:
+- Answers: How a code change moves from an isolated worktree through automated checks and a context-stripped cross-vendor review before merging to main.
+- Claim: Stripping author context before cross-vendor review catches real bugs before merge.
+- Reader: Engineers running coding agents across multiple vendors.
+- Budget: Embedded doc diagram (7 nodes <= 12, min font 12px, 4px grid).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="516" viewBox="0 0 1180 516" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Stripping author context before cross-vendor review catches real bugs before merge</title>
+  <desc id="d1">Flow diagram showing an isolated agent worktree running automated checks inside author context, passing only the diff and contract across a strip boundary to a blind reviewer from a different model vendor, which either sends back findings (57.6 percent blocked on first pass, 82.7 percent real issues) or issues a receipt for batch merge to main.</desc>
+
+  <defs>
+    <marker id="arr-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c4572a"/>
+    </marker>
+    <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#cf3b2b"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c6f62"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'DM Sans', 'Helvetica Neue', Arial, sans-serif; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1180" height="516" rx="16" fill="#fbf7f0" stroke="#e2d7c5" stroke-width="1"/>
+
+  <!-- Claim title & subtitle -->
+  <text x="32" y="44" font-size="20" font-weight="600" fill="#2b241e" class="serif">Stripping author context before cross-vendor review catches real bugs before merge</text>
+  <text x="32" y="68" font-size="12" fill="#7c6f62" class="mono">Personal repositories since 2026-11-16 · 257 reviews · 214 findings · 55 batch checks</text>
+
+  <!-- L4 Container: Author Context -->
+  <rect x="32" y="96" width="460" height="196" rx="12" fill="#f7f2e9" stroke="#d5c6b0" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="120" font-size="12" font-weight="600" fill="#7c6f62" class="mono">AUTHOR CONTEXT (STAYS LOCAL)</text>
+  <text x="48" y="276" font-size="12" fill="#7c6f62">Chat history, author rationale, and intent stay behind this line</text>
+
+  <!-- L4 Container: Blind Review Boundary -->
+  <rect x="568" y="96" width="376" height="196" rx="12" fill="#fffaf2" stroke="#c4572a" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="584" y="120" font-size="12" font-weight="600" fill="#c4572a" class="mono">BLIND REVIEW BOUNDARY (DIFF + CONTRACT)</text>
+  <text x="584" y="276" font-size="12" fill="#7c6f62">Reviewer sees zero author narrative or justification</text>
+
+  <!-- Node 1: Isolated worktree (L2) -->
+  <rect x="48" y="140" width="184" height="96" rx="10" fill="#fffaf2" stroke="#2b241e" stroke-width="1.5"/>
+  <text x="64" y="172" font-size="15" font-weight="600" fill="#2b241e">Isolated worktree</text>
+  <text x="64" y="196" font-size="12" fill="#7c6f62" class="mono">Author (Model A)</text>
+  <text x="64" y="216" font-size="12" fill="#7c6f62">1 task per git branch</text>
+
+  <!-- Node 2: Automated checks (L2) -->
+  <rect x="284" y="140" width="192" height="96" rx="10" fill="#fffaf2" stroke="#2b241e" stroke-width="1.5"/>
+  <text x="300" y="172" font-size="15" font-weight="600" fill="#2b241e">Automated checks</text>
+  <text x="300" y="196" font-size="12" fill="#7c6f62" class="mono">check · test · build</text>
+  <text x="300" y="216" font-size="12" fill="#7c6f62">Must pass before review</text>
+
+  <!-- Node 3: Blind Critic (L1 PRIMARY SUBJECT) -->
+  <rect x="584" y="136" width="208" height="104" rx="10" fill="#fffaf2" stroke="#c4572a" stroke-width="2.5"/>
+  <text x="600" y="168" font-size="16" font-weight="600" fill="#c4572a">Blind Critic</text>
+  <text x="600" y="192" font-size="12" fill="#2b241e" class="mono">Model B (other vendor)</text>
+  <text x="600" y="216" font-size="12" fill="#7c6f62">Reads raw diff + 7 rules</text>
+
+  <!-- Node 4: Receipt (L2) -->
+  <rect x="832" y="140" width="96" height="96" rx="10" fill="#f7f2e9" stroke="#2b241e" stroke-width="1.5"/>
+  <text x="848" y="172" font-size="15" font-weight="600" fill="#2b241e">Receipt</text>
+  <text x="848" y="196" font-size="12" fill="#7c6f62" class="mono">commit</text>
+  <text x="848" y="216" font-size="12" fill="#7c6f62" class="mono">bound</text>
+
+  <!-- Node 5: Batch to main (L1 endpoint) -->
+  <rect x="1008" y="140" width="144" height="96" rx="10" fill="#c4572a" stroke="#c4572a" stroke-width="2"/>
+  <text x="1024" y="172" font-size="15" font-weight="600" fill="#fffaf2">Batch to main</text>
+  <text x="1024" y="196" font-size="12" fill="#f7f2e9" class="mono">89.1% 1st try</text>
+  <text x="1024" y="216" font-size="12" fill="#f7f2e9">83 tasks landed</text>
+
+  <!-- Primary L1 edges (labels sit in open gaps!) -->
+  <line x1="232" y1="188" x2="280" y2="188" stroke="#c4572a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="240" y="176" font-size="12" fill="#7c6f62">patch</text>
+
+  <line x1="476" y1="188" x2="580" y2="188" stroke="#c4572a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="504" y="176" font-size="12" font-weight="600" fill="#c4572a">diff only</text>
+
+  <line x1="792" y1="188" x2="828" y2="188" stroke="#c4572a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="796" y="176" font-size="12" fill="#2b241e">pass</text>
+
+  <line x1="928" y1="188" x2="1004" y2="188" stroke="#c4572a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="956" y="176" font-size="12" fill="#2b241e">merge</text>
+
+  <!-- Failure / Rejection Loop cleanly below both containers -->
+  <path d="M 656 240 L 656 324 L 140 324 L 140 240" fill="none" stroke="#cf3b2b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-err)"/>
+  <text x="156" y="348" font-size="12" font-weight="600" fill="#cf3b2b">Reject on pass 1: 57.6% blocked · 82.7% of findings were real bugs fixed before merge</text>
+
+  <!-- Node 6: Hard review rubric (L2/L3 reference) -->
+  <rect x="524" y="384" width="420" height="96" rx="10" fill="#f7f2e9" stroke="#d5c6b0" stroke-width="1"/>
+  <text x="540" y="412" font-size="13" font-weight="600" fill="#2b241e">Hard review rubric (fixed input to Blind Critic)</text>
+  <text x="540" y="436" font-size="12" fill="#7c6f62">No glue patches · No silent catches · Explicit blast radius</text>
+  <text x="540" y="458" font-size="12" fill="#7c6f62">Real host proof · CLI parity · Zero surprise daemons</text>
+  <line x1="712" y1="384" x2="712" y2="244" stroke="#7c6f62" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+
+  <!-- Margin annotations (clean left accent bar, no extra node box) -->
+  <line x1="36" y1="388" x2="36" y2="476" stroke="#c4572a" stroke-width="2"/>
+  <text x="52" y="412" font-size="13" font-weight="600" fill="#2b241e">Why strip the author's explanation?</text>
+  <text x="52" y="436" font-size="12" fill="#7c6f62">A persuasive summary nudges the reviewer to agree.</text>
+  <text x="52" y="458" font-size="12" fill="#7c6f62">Sending only diff and contract forces evidence-based review.</text>
+
+  <line x1="984" y1="388" x2="984" y2="476" stroke="#7c6f62" stroke-width="2"/>
+  <text x="1000" y="412" font-size="13" font-weight="600" fill="#2b241e">Human role</text>
+  <text x="1000" y="436" font-size="12" fill="#7c6f62">Only pinged on scope</text>
+  <text x="1000" y="458" font-size="12" fill="#7c6f62">calls and final sign-off.</text>
+</svg>
