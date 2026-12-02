@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
-import { dailyPublished, dailyNewestFirst, dailyLang } from '../../lib/posts'
+import { dailyPublished, dailyNewestFirst, dailyLang, utcMidnightDate } from '../../lib/posts'
 
 export async function GET(context: { site: URL }) {
   const issues = (await getCollection('daily')).filter(dailyPublished).sort(dailyNewestFirst)
@@ -15,7 +15,7 @@ export async function GET(context: { site: URL }) {
       return {
         title,
         description: d.data.description_en || d.data.description,
-        pubDate: d.data.date,
+        pubDate: utcMidnightDate(d.data.date),
         link: `/daily/${d.id}/`,
       }
     }),

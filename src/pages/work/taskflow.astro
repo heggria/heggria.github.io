@@ -1,7 +1,27 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteOrigin } from '../../lib/site'
+
+const origin = siteOrigin(Astro.site)
+const pageUrl = new URL('/work/taskflow/', origin).href
+const structuredData = {
+  software: {
+    name: 'taskflow',
+    description: 'Declarative workflow runtime for coding agents. Explicit graphs, typed effects, verification, resume, replay, and incremental recompute across six agent hosts.',
+    url: pageUrl,
+    codeRepository: 'https://github.com/heggria/taskflow',
+    programmingLanguage: 'TypeScript',
+    license: 'https://opensource.org/licenses/MIT',
+    version: '1.0.0',
+  },
+  breadcrumbs: [
+    { name: 'Home', url: origin },
+    { name: 'Work', url: new URL('/work/', origin).href },
+    { name: 'taskflow', url: pageUrl },
+  ],
+}
 ---
-<BaseLayout title="taskflow · Declarative Agent Workflows · Heggria" description="Declarative workflow runtime for coding agents. Read about taskflow's design, interactive recompute model, source code, and current boundaries.">
+<BaseLayout title="taskflow · Declarative Agent Workflows · Heggria" description="Declarative workflow runtime for coding agents. Read about taskflow's design, interactive recompute model, source code, and current boundaries." structuredData={structuredData}>
   <div class="page-width project-case">
     <header class="page-heading"><p class="eyebrow">Personal project</p><h1>taskflow<span class="accent">.</span><br><em>Make the run inspectable.</em></h1><p>A declarative workflow runtime for coding agents. Write down steps, dependencies, and checks so a run can be inspected, resumed, or recomputed when inputs change.</p></header>
     <div class="case-meta"><span>Personal OSS</span><span>TypeScript</span><span>MIT</span><span>v1.0</span></div>

@@ -6,7 +6,7 @@
   --v-claude: #d4672f; --v-codex: #b7861b; --v-ag: #2f8aa3; --v-me: #2b241e; --red: #cf3b2b;
   --board-bg: #241c16; --board-text: #f6ead8; --board-line: #3a2e25; --board-muted: #a8957f;
   --lab-bg: #fbf7f0; --lab-line: #e2d7c5; --lab-muted: #7c6f62; --lab-text: #2b241e;
-  --display: 'Fraunces', 'Songti SC', 'Noto Serif SC', 'STSong', serif;
+  --display: 'Fraunces Variable', 'Fraunces', 'Songti SC', 'STSong', serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }

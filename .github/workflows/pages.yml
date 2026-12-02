@@ -17,9 +17,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed_urls: ${{ steps.indexnow_urls.outputs.urls }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -37,6 +41,17 @@ jobs:
         run: node --experimental-strip-types --test src/lib/flow-lab.test.ts
       - name: Build site and search index
         run: pnpm build
+      - name: Verify SEO, GEO, and red-line gates
+        run: node scripts/check-seo-geo.mjs
+      - name: Collect changed public URLs for IndexNow
+        id: indexnow_urls
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            URLS=$(node scripts/indexnow-changed.mjs)
+          else
+            URLS="[]"
+          fi
+          echo "urls=$URLS" >> "$GITHUB_OUTPUT"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -52,3 +67,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Notify IndexNow of changed public URLs
+        if: needs.build.outputs.changed_urls != '' && needs.build.outputs.changed_urls != '[]'
+        continue-on-error: true
+        env:
+          CHANGED_URLS: ${{ needs.build.outputs.changed_urls }}
+          INDEXNOW_KEY: 5b69f44d84d92c3dcda7b4d9a1acc50e
+        run: |
+          PAYLOAD=$(node -e '
+            const urls = JSON.parse(process.env.CHANGED_URLS || "[]");
+            const key = process.env.INDEXNOW_KEY;
+            console.log(JSON.stringify({
+              host: "heggria.github.io",
+              key,
+              keyLocation: `https://heggria.github.io/${key}.txt`,
+              urlList: urls,
+            }));
+          ')
+          curl -fsS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "$PAYLOAD" \
+            -w "\nIndexNow HTTP %{http_code}\n"

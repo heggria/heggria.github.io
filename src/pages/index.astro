@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
 import life from '../data/life.json'
-import { published, newestFirst, formatDate, postLink, postLang, postDisplayTitle } from '../lib/posts'
+import { published, newestFirst, formatDate, dateOnly, postLink, postLang, postDisplayTitle } from '../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
@@ -129,7 +129,7 @@ const route: { city: string; note: string }[] = life.route ?? []
           const lang = postLang(post)
           return (
             <a href={postLink(post)}>
-              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <time datetime={dateOnly(post.data.date)}>{formatDate(post.data.date)}</time>
               <span class="cr-note-title">
                 {postDisplayTitle(post)}
                 {lang === 'zh' && <span class="lang-badge">中文</span>}
@@ -331,20 +331,4 @@ const route: { city: string; note: string }[] = life.route ?? []
     if (greet) greet.textContent = greetFor(Number(p.hour))
   }
   tick(); setInterval(tick, 15000)
-
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!still) {
-    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/'
-    document.querySelectorAll<HTMLElement>('[data-flap]').forEach((el, n) => {
-      const final = el.textContent ?? ''
-      el.style.minWidth = `${final.length}ch`
-      let frame = 0
-      const settleAt = 8 + (n % 12) * 2
-      const timer = setInterval(() => {
-        frame++
-        el.textContent = [...final].map((ch, i) => (ch === ' ' || frame > settleAt + i ? ch : glyphs[(Math.random() * glyphs.length) | 0])).join('')
-        if (frame > settleAt + final.length) { el.textContent = final; clearInterval(timer) }
-      }, 45)
-    })
-  }
 </script>
