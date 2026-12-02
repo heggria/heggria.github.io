@@ -1,0 +1,37 @@
+---
+import fs from 'node:fs'
+import { getEntry, render } from 'astro:content'
+import PostLayout from '../../layouts/PostLayout.astro'
+import FlowLab from '../../components/FlowLab.astro'
+import { readingMinutes, wordCountOf, postLang, excerptOf } from '../../lib/posts'
+import { siteOrigin } from '../../lib/site'
+
+const post = await getEntry('posts', 'recompute-case-study')
+if (!post) throw new Error('Missing post: recompute-case-study')
+
+const { Content, headings } = await render(post)
+const origin = siteOrigin(Astro.site)
+const canonical = new URL(`/writing/${post.id}/`, origin).href
+const ogFile = `/og/writing/${post.id}.jpg`
+const image = fs.existsSync(`public${ogFile}`) ? new URL(ogFile, origin).href : undefined
+const lang = postLang(post)
+const description = post.data.description || excerptOf(post.body) || post.data.title
+---
+<PostLayout
+  title={post.data.title}
+  englishTitle={post.data.title_en}
+  description={description}
+  englishDescription={post.data.description_en}
+  date={post.data.date}
+  minutes={readingMinutes(post.body)}
+  wordCount={wordCountOf(post.body)}
+  lang={lang}
+  tags={post.data.tags}
+  canonical={canonical}
+  image={image}
+  headings={headings}
+  markdownUrl={`/writing/${post.id}.md`}
+>
+  <div slot="exhibit" class="article-experiment"><FlowLab id="article-flow" /></div>
+  <Content />
+</PostLayout>

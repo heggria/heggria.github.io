@@ -1,13 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import repositories from '../data/repositories.json'
+import { siteOrigin } from '../lib/site'
+
 const descriptions: Record<string, string> = {
   'heggria.github.io': 'The site you are reading now. Daily and weekly activity on the home page comes from personal repo summaries.',
   heggria: 'My GitHub profile, refreshed automatically with recent public releases and writing.',
 }
 const sites = repositories.filter(r => !r.archived && !r.fork && r.name !== 'taskflow')
+const origin = siteOrigin(Astro.site)
+const structuredData = {
+  software: {
+    name: 'taskflow',
+    description: 'Declarative workflow runtime for coding agents with verification, resume, replay, and incremental recompute.',
+    url: new URL('/work/taskflow/', origin).href,
+    codeRepository: 'https://github.com/heggria/taskflow',
+    programmingLanguage: 'TypeScript',
+    license: 'https://opensource.org/licenses/MIT',
+    version: '1.0.0',
+  },
+}
 ---
-<BaseLayout title="Work & Projects · Heggria" description="Projects by Heggria: core developer at OpenDesign and creator of taskflow.">
+<BaseLayout title="Work & Projects · Heggria" description="Projects by Heggria: core developer at OpenDesign and creator of taskflow." structuredData={structuredData}>
   <div class="page-width">
     <header class="page-heading"><p class="eyebrow">Work</p><h1>What I'm <em>building.</em></h1><p>Most of my time goes into OpenDesign. Outside of that, I build and maintain my open-source project taskflow. On both sides, I write code alongside a few AI teammates who review each other's changes before anything lands.</p></header>
     <div class="ws-grid">

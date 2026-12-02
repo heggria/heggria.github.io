@@ -1,29 +1,97 @@
 ---
+import '@fontsource-variable/fraunces/opsz.css'
+import '@fontsource/dm-sans/latin-400.css'
+import '@fontsource/dm-sans/latin-500.css'
+import '@fontsource/dm-sans/latin-600.css'
+import '@fontsource/dm-sans/latin-700.css'
 import '../styles/global.css'
 import '../styles/site.css'
-interface Props { title?: string; description?: string; canonical?: string; type?: 'website' | 'article'; image?: string; imageAlt?: string; noindex?: boolean; redirectTo?: string }
-const { title = 'Heggria · Writing code with AI teammates', description = 'Heggria, core developer at OpenDesign in Shanghai. I write code together with AI teammates. Projects, experiments, and engineering notes.', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/og.png', imageAlt = 'Heggria in Shanghai, writing code with AI teammates, alongside a diagram of parallel branches merging into main.', noindex = false, redirectTo } = Astro.props
-const path = Astro.url.pathname
 import { getCollection } from 'astro:content'
+import StructuredData, { type ArticleSchema, type BreadcrumbItem, type SoftwareSchema } from '../components/StructuredData.astro'
+import { AUTHOR_NAME, GSC_VERIFICATION, SITE_NAME, TWITTER_HANDLE, siteOrigin } from '../lib/site'
+
+interface Props {
+  title?: string
+  description?: string
+  canonical?: string | null
+  type?: 'website' | 'article'
+  image?: string
+  imageAlt?: string
+  noindex?: boolean
+  redirectTo?: string
+  htmlLang?: 'en' | 'zh-CN'
+  publishedDate?: string
+  articleTags?: string[]
+  markdownAlternate?: string
+  structuredData?: {
+    article?: ArticleSchema
+    software?: SoftwareSchema
+    breadcrumbs?: BreadcrumbItem[]
+  }
+}
+
+const origin = siteOrigin(Astro.site)
+const defaultCanonical = new URL(Astro.url.pathname, origin).href
+const defaultImage = new URL('/og.png', origin).href
+
+const {
+  title = 'Heggria · Writing code with AI teammates',
+  description = 'Heggria, core developer at OpenDesign in Shanghai. I write code together with AI teammates. Projects, experiments, and engineering notes.',
+  canonical = defaultCanonical,
+  type = 'website',
+  image = defaultImage,
+  imageAlt = 'Heggria in Shanghai, writing code with AI teammates, alongside a diagram of parallel branches merging into main.',
+  noindex = false,
+  redirectTo,
+  htmlLang = 'en',
+  publishedDate,
+  articleTags = [],
+  markdownAlternate,
+  structuredData,
+} = Astro.props
+
+const path = Astro.url.pathname
+const ogUrl = canonical ?? defaultCanonical
+const ogLocale = htmlLang === 'zh-CN' ? 'zh_CN' : 'en_US'
 const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.data.date <= new Date())
+const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
 ---
 <!doctype html>
-<html lang="en" data-theme="dark" data-shanghai="dark">
+<html lang={htmlLang} data-theme="dark" data-shanghai="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="google-site-verification" content={GSC_VERIFICATION} />
+    <meta name="author" content={AUTHOR_NAME} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     {redirectTo && <meta http-equiv="refresh" content={`6;url=${redirectTo}`} />}
     <meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />
     <meta property="og:type" content={type} /><meta property="og:title" content={title} />
-    <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Heggria" /><meta property="og:image" content={image} />
-    <meta property="og:image:alt" content={imageAlt} /><meta name="twitter:card" content="summary_large_image" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
-    <link rel="canonical" href={canonical} /><link rel="icon" href="/avatar.jpg" type="image/jpeg" />
+    <meta property="og:description" content={description} /><meta property="og:url" content={ogUrl} />
+    <meta property="og:site_name" content={SITE_NAME} /><meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={image} /><meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:creator" content={TWITTER_HANDLE} />
+    {type === 'article' && publishedDate && !noindex && (
+      <>
+        <meta property="article:published_time" content={publishedDate} />
+        <meta property="article:author" content={new URL('/about/', origin).href} />
+        {articleTags.map(tag => <meta property="article:tag" content={tag} />)}
+      </>
+    )}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/avatar.jpg" type="image/jpeg" />
     <link rel="alternate" type="application/rss+xml" title="Heggria · Writing" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt" />
+    {markdownAlternate && <link rel="alternate" type="text/markdown" title="Markdown" href={markdownAlternate} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <StructuredData
+      article={structuredData?.article}
+      software={structuredData?.software}
+      breadcrumbs={structuredData?.breadcrumbs}
+    />
     <script is:inline>
       // The site follows daylight in Shanghai: paper by day, lamplight at night. A visitor's own pick wins.
       (() => {
@@ -38,8 +106,8 @@ const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.dat
     <title>{title}</title>
   </head>
   <body class="site">
-    <a class="skip-link" href="#content">Skip to content</a>
-    <header class="site-header" data-pagefind-ignore>
+    <a class="skip-link" href="#content" lang={chromeLang}>Skip to content</a>
+    <header class="site-header" data-pagefind-ignore lang={chromeLang}>
       <a class="wordmark" href="/" aria-label="Heggria home"><span class="wordmark-symbol" aria-hidden="true">h<span>·</span></span><span class="wordmark-name">HEGGRIA</span></a>
       <nav aria-label="Main navigation">
         <a href="/work/" aria-current={path.startsWith('/work') ? 'page' : undefined}>Work</a>
@@ -54,7 +122,7 @@ const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.dat
       </div>
     </header>
     <main id="content"><slot /></main>
-    <footer class="site-footer" data-pagefind-ignore>
+    <footer class="site-footer" data-pagefind-ignore lang={chromeLang}>
       <a href="/" class="footer-name">Heggria<span>Shanghai · OpenDesign</span></a>
       <div><a href="https://x.com/heggriabu">X</a><a href="https://github.com/heggria">GitHub</a><a href="/rss.xml">RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
       <span class="copyright">2022–{new Date().getFullYear()}</span>

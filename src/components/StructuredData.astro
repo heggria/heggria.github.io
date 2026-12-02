@@ -1,0 +1,134 @@
+---
+import {
+  AUTHOR_JOB_TITLE,
+  AUTHOR_KNOWS_ABOUT,
+  AUTHOR_LOCATION,
+  AUTHOR_NAME,
+  AUTHOR_ORG,
+  SAME_AS,
+  SITE_NAME,
+  siteOrigin,
+} from '../lib/site'
+
+export interface ArticleSchema {
+  headline: string
+  alternativeHeadline?: string
+  description: string
+  datePublished: string
+  inLanguage: 'en' | 'zh-CN'
+  url: string
+  image?: string
+  keywords?: string[]
+  wordCount?: number
+}
+
+export interface SoftwareSchema {
+  name: string
+  description: string
+  url: string
+  codeRepository: string
+  programmingLanguage: string
+  license: string
+  version: string
+}
+
+export interface BreadcrumbItem {
+  name: string
+  url: string
+}
+
+interface Props {
+  article?: ArticleSchema
+  software?: SoftwareSchema
+  breadcrumbs?: BreadcrumbItem[]
+}
+
+const { article, software, breadcrumbs } = Astro.props
+const origin = siteOrigin(Astro.site)
+const personId = `${origin}#person`
+const websiteId = `${origin}#website`
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: AUTHOR_NAME,
+    url: origin,
+    image: new URL('/avatar.jpg', origin).href,
+    jobTitle: AUTHOR_JOB_TITLE,
+    worksFor: {
+      '@type': 'Organization',
+      name: AUTHOR_ORG.name,
+      url: AUTHOR_ORG.url,
+    },
+    homeLocation: {
+      '@type': 'Place',
+      name: AUTHOR_LOCATION,
+    },
+    knowsAbout: [...AUTHOR_KNOWS_ABOUT],
+    sameAs: [...SAME_AS],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    name: SITE_NAME,
+    url: origin,
+    inLanguage: 'en',
+    publisher: { '@id': personId },
+  },
+]
+
+if (article) {
+  const postNode: Record<string, unknown> = {
+    '@type': 'BlogPosting',
+    '@id': `${article.url}#article`,
+    headline: article.headline,
+    description: article.description,
+    datePublished: article.datePublished,
+    inLanguage: article.inLanguage,
+    url: article.url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': article.url },
+    author: { '@id': personId },
+    publisher: { '@id': personId },
+    isPartOf: { '@id': websiteId },
+  }
+  if (article.alternativeHeadline) postNode.alternativeHeadline = article.alternativeHeadline
+  if (article.image) postNode.image = article.image
+  if (article.keywords && article.keywords.length > 0) postNode.keywords = article.keywords
+  if (article.wordCount) postNode.wordCount = article.wordCount
+  graph.push(postNode)
+}
+
+if (software) {
+  graph.push({
+    '@type': 'SoftwareSourceCode',
+    '@id': `${software.url}#software`,
+    name: software.name,
+    description: software.description,
+    url: software.url,
+    codeRepository: software.codeRepository,
+    programmingLanguage: software.programmingLanguage,
+    license: software.license,
+    version: software.version,
+    author: { '@id': personId },
+  })
+}
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((crumb, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  })
+}
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': graph,
+})
+---
+<script type="application/ld+json" set:html={jsonLd} />

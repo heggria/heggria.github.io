@@ -1,9 +1,9 @@
 import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
-import { published, newestFirst, postLang, postDisplayDescription } from '../lib/posts'
+import { published, rssOrder, utcMidnightDate, postLang, postDisplayDescription } from '../lib/posts'
 
 export async function GET(context: { site: URL }) {
-  const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
+  const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
   return rss({
     title: 'Heggria · Writing',
     description: 'Notes on writing production software with AI coding agents, developer tools, and engineering trade-offs.',
@@ -17,7 +17,7 @@ export async function GET(context: { site: URL }) {
       return {
         title,
         description: postDisplayDescription(post),
-        pubDate: post.data.date,
+        pubDate: utcMidnightDate(post.data.date),
         link: `/writing/${post.id}/`,
       }
     }),

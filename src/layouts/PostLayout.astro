@@ -1,30 +1,105 @@
 ---
 import BaseLayout from './BaseLayout.astro'
-import { formatDate } from '../lib/posts'
-interface Props { title: string; englishTitle?: string; description?: string; englishDescription?: string; date: Date; minutes: number; lang?: 'en' | 'zh'; tags?: string[]; canonical: string; headings?: { depth: number; slug: string; text: string }[]; back?: { href: string; label: string; footer?: string }; note?: string; image?: string }
-const { title, englishTitle, description = title, englishDescription, date, minutes, lang = 'en', tags = [], canonical, headings = [], back = { href: '/writing/', label: 'All writing', footer: 'Back to all writing' }, note, image } = Astro.props
+import { dateOnly, formatDate } from '../lib/posts'
+import { siteOrigin } from '../lib/site'
+
+interface Props {
+  title: string
+  englishTitle?: string
+  description?: string
+  englishDescription?: string
+  date: Date
+  minutes: number
+  wordCount?: number
+  lang?: 'en' | 'zh'
+  tags?: string[]
+  canonical: string
+  headings?: { depth: number; slug: string; text: string }[]
+  back?: { href: string; label: string; footer?: string }
+  note?: string
+  image?: string
+  noindex?: boolean
+  markdownUrl?: string
+}
+
+const {
+  title,
+  englishTitle,
+  description = title,
+  englishDescription,
+  date,
+  minutes,
+  wordCount,
+  lang = 'en',
+  tags = [],
+  canonical,
+  headings = [],
+  back = { href: '/writing/', label: 'All writing', footer: 'Back to all writing' },
+  note,
+  image,
+  noindex = false,
+  markdownUrl,
+} = Astro.props
+
 const toc = headings.filter(h => h.depth >= 1 && h.depth <= 3)
 const tocRoot = Math.min(...toc.map(h => h.depth))
 const pageTitle = englishTitle ? `${englishTitle} · Heggria` : `${title} · Heggria`
 const pageDesc = englishDescription || description
 const isZh = lang === 'zh'
-const postYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai', year: 'numeric' }).format(date))
+const htmlLang = isZh ? 'zh-CN' : 'en'
+const pubDate = dateOnly(date)
+const postYear = Number(pubDate.slice(0, 4))
+const origin = siteOrigin(Astro.site)
+
+const structuredData = !noindex
+  ? {
+      article: {
+        headline: title,
+        alternativeHeadline: englishTitle,
+        description: pageDesc,
+        datePublished: pubDate,
+        inLanguage: htmlLang as 'en' | 'zh-CN',
+        url: canonical,
+        image: image ?? new URL('/og.png', origin).href,
+        keywords: tags,
+        wordCount,
+      },
+      breadcrumbs: [
+        { name: 'Home', url: origin },
+        { name: 'Writing', url: new URL('/writing/', origin).href },
+        { name: englishTitle || title, url: canonical },
+      ],
+    }
+  : undefined
 ---
-<BaseLayout title={pageTitle} description={pageDesc} canonical={canonical} type="article" image={image} imageAlt={image ? (englishTitle || title) : undefined}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  canonical={canonical}
+  type="article"
+  image={image}
+  imageAlt={image ? (englishTitle || title) : undefined}
+  noindex={noindex}
+  htmlLang={htmlLang}
+  publishedDate={!noindex ? pubDate : undefined}
+  articleTags={!noindex ? tags : undefined}
+  markdownAlternate={!noindex ? markdownUrl : undefined}
+  structuredData={structuredData}
+>
   <article class="article-page" data-pagefind-body>
     <header class="article-header">
-      <a class="back-link" href={back.href} data-pagefind-ignore>← {back.label}</a>
-      <div class="article-meta" data-pagefind-ignore>
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <a class="back-link" href={back.href} data-pagefind-ignore lang={isZh ? 'en' : undefined}>← {back.label}</a>
+      <div class="article-meta" data-pagefind-ignore lang={isZh ? 'en' : undefined}>
+        <time datetime={pubDate}>{formatDate(date)}</time>
         <span>{minutes} min read</span>
-        {isZh && <span class="lang-badge">中文</span>}
+        {isZh && <span class="lang-badge" lang="zh-CN">中文</span>}
         {tags.slice(0, 3).map(tag => <span>{tag}</span>)}
       </div>
       <h1 data-pagefind-meta="title" lang={isZh ? 'zh-CN' : undefined}>{title}</h1>
-      {englishTitle && <p class="article-en-title">{englishTitle}</p>}
+      {englishTitle && <p class="article-en-title" lang="en">{englishTitle}</p>}
       {description !== title && <p class="article-deck" lang={isZh ? 'zh-CN' : undefined}>{description}</p>}
       {isZh && (
-        <p class="lang-notice" data-pagefind-ignore>
+        <p class="lang-notice" data-pagefind-ignore lang="en">
           {englishDescription
             ? <><strong>Written in Chinese.</strong> {englishDescription}</>
             : <><strong>Written in Chinese.</strong> Original note from {postYear}, kept as originally written.</>}
@@ -33,11 +108,11 @@ const postYear = Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai
     </header>
     <slot name="exhibit" />
     <div class:list={['article-grid', { 'has-toc': toc.length >= 3 }]}>
-      {toc.length >= 3 && <aside class="article-toc" data-pagefind-ignore><details open><summary>Contents</summary><nav aria-label="Table of contents" lang={isZh ? 'zh-CN' : undefined}>{toc.map(h => <a class:list={[{ 'toc-child': h.depth > tocRoot }]} href={`#${h.slug}`}>{h.text}</a>)}</nav></details></aside>}
+      {toc.length >= 3 && <aside class="article-toc" data-pagefind-ignore><details open><summary lang={isZh ? 'en' : undefined}>Contents</summary><nav aria-label="Table of contents" lang={isZh ? 'zh-CN' : undefined}>{toc.map(h => <a class:list={[{ 'toc-child': h.depth > tocRoot }]} href={`#${h.slug}`}>{h.text}</a>)}</nav></details></aside>}
       <div class="prose" lang={isZh ? 'zh-CN' : undefined}><slot /></div>
     </div>
-    {note && <p class="article-note" data-pagefind-ignore>{note}</p>}
-    <footer class="article-footer" data-pagefind-ignore><a href={back.href}>← {back.footer ?? back.label}</a><a href="mailto:bshengtao@gmail.com">Spot an issue? Send an email ↗</a></footer>
+    {note && <p class="article-note" data-pagefind-ignore lang="en">{note}</p>}
+    <footer class="article-footer" data-pagefind-ignore lang={isZh ? 'en' : undefined}><a href={back.href}>← {back.footer ?? back.label}</a><a href="mailto:bshengtao@gmail.com">Spot an issue? Send an email ↗</a></footer>
   </article>
   <script>
     document.querySelectorAll<HTMLElement>('.prose pre').forEach(pre => {

@@ -3,13 +3,13 @@ import fs from 'node:fs'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PostLayout from '../../layouts/PostLayout.astro'
-import FlowLab from '../../components/FlowLab.astro'
-import { published, archived, readingMinutes, postLang } from '../../lib/posts'
+import { published, archived, readingMinutes, wordCountOf, postLang, excerptOf } from '../../lib/posts'
+import { siteOrigin } from '../../lib/site'
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts')
   return allPosts
-    .filter(post => published(post) || archived(post))
+    .filter(post => (published(post) || archived(post)) && post.id !== 'recompute-case-study')
     .map(post => ({
       params: { id: post.id },
       props: { post, isArchived: archived(post) },
@@ -21,16 +21,18 @@ const { post, isArchived } = Astro.props
 const rendered = isArchived ? null : await render(post)
 const Content = rendered?.Content
 const headings = rendered?.headings ?? []
-const canonical = new URL(`/writing/${post.id}/`, Astro.site).href
+const origin = siteOrigin(Astro.site)
+const canonical = new URL(`/writing/${post.id}/`, origin).href
 const ogFile = `/og/writing/${post.id}.jpg`
-const image = !isArchived && fs.existsSync(`public${ogFile}`) ? new URL(ogFile, Astro.site).href : undefined
+const image = !isArchived && fs.existsSync(`public${ogFile}`) ? new URL(ogFile, origin).href : undefined
 const lang = postLang(post)
+const description = post.data.description || excerptOf(post.body) || post.data.title
 ---
 {isArchived ? (
   <BaseLayout
     title="Archived note · Heggria"
     description="This note is no longer public. Browse current writing instead."
-    canonical={new URL('/writing/', Astro.site).href}
+    canonical={null}
     noindex={true}
     redirectTo="/writing/"
   >
@@ -48,17 +50,18 @@ const lang = postLang(post)
   <PostLayout
     title={post.data.title}
     englishTitle={post.data.title_en}
-    description={post.data.description}
+    description={description}
     englishDescription={post.data.description_en}
     date={post.data.date}
     minutes={readingMinutes(post.body)}
+    wordCount={wordCountOf(post.body)}
     lang={lang}
     tags={post.data.tags}
     canonical={canonical}
     image={image}
     headings={headings}
+    markdownUrl={`/writing/${post.id}.md`}
   >
-    {post.id === 'recompute-case-study' && <div slot="exhibit" class="article-experiment"><FlowLab id="article-flow" /></div>}
     {Content && <Content />}
   </PostLayout>
 )}
