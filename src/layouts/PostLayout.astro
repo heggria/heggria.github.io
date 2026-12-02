@@ -1,12 +1,12 @@
 ---
 import BaseLayout from './BaseLayout.astro'
 import { formatDate } from '../lib/posts'
-interface Props { title: string; description?: string; date: Date; minutes: number; tags?: string[]; canonical: string; headings?: { depth: number; slug: string; text: string }[]; back?: { href: string; label: string; footer?: string }; note?: string }
-const { title, description = title, date, minutes, tags = [], canonical, headings = [], back = { href: '/writing/', label: '全部文章', footer: '回到文章列表' }, note } = Astro.props
+interface Props { title: string; description?: string; date: Date; minutes: number; tags?: string[]; canonical: string; headings?: { depth: number; slug: string; text: string }[]; back?: { href: string; label: string; footer?: string }; note?: string; image?: string }
+const { title, description = title, date, minutes, tags = [], canonical, headings = [], back = { href: '/writing/', label: '全部文章', footer: '回到文章列表' }, note, image } = Astro.props
 const toc = headings.filter(h=>h.depth>=1 && h.depth<=3)
 const tocRoot = Math.min(...toc.map(h=>h.depth))
 ---
-<BaseLayout title={`${title} — Heggria`} description={description} canonical={canonical} type="article">
+<BaseLayout title={`${title} — Heggria`} description={description} canonical={canonical} type="article" image={image} imageAlt={image ? title : undefined}>
   <article class="article-page" data-pagefind-body>
     <header class="article-header"><a class="back-link" href={back.href} data-pagefind-ignore>← {back.label}</a><div class="article-meta" data-pagefind-ignore><time datetime={date.toISOString()}>{formatDate(date)}</time><span>约 {minutes} 分钟</span>{tags.slice(0,3).map(tag=><span>{tag}</span>)}</div><h1 data-pagefind-meta="title">{title}</h1>{description!==title&&<p class="article-deck">{description}</p>}</header>
     <slot name="exhibit" />
