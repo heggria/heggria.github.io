@@ -1,7 +1,9 @@
 ---
 title: "聊完之后，留点能接着干的东西"
+title_en: "Leave notes you can pick up after the chat"
 date: 2026-07-16T00:00:00.000+08:00
 description: "聊天记录很长，接手的人很难用。一件事做完，我希望能留下这几样东西。"
+description_en: "Chat logs are too long to hand off. What a finished task needs to leave behind so the next person, or your future self, can continue."
 lang: zh
 tags: [长期工作, 工程判断]
 ---

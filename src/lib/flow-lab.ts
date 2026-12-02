@@ -4,15 +4,15 @@ export type Scenario = 'baseline' | 'changed' | 'unchanged'
 export type NodeStatus = 'completed' | 'rerun' | 'reused' | 'cutoff'
 
 export const nodes: readonly { id: NodeId; label: string; number: string; parents: readonly NodeId[] }[] = [
-  { id: 'source', label: '读取资料', number: '01', parents: [] },
-  { id: 'draft', label: '生成摘要', number: '02', parents: ['source'] },
-  { id: 'links', label: '检查链接', number: '03', parents: ['source'] },
-  { id: 'review', label: '审查摘要', number: '04', parents: ['draft'] },
-  { id: 'report', label: '汇总结果', number: '05', parents: ['review', 'links'] },
+  { id: 'source', label: 'Read source', number: '01', parents: [] },
+  { id: 'draft', label: 'Draft summary', number: '02', parents: ['source'] },
+  { id: 'links', label: 'Check links', number: '03', parents: ['source'] },
+  { id: 'review', label: 'Review draft', number: '04', parents: ['draft'] },
+  { id: 'report', label: 'Build report', number: '05', parents: ['review', 'links'] },
 ]
 
 export const statusLabels: Record<NodeStatus, string> = {
-  completed: '已完成', rerun: '重新计算', reused: '复用结果', cutoff: '提前截断',
+  completed: 'Completed', rerun: 'Rerun', reused: 'Reused', cutoff: 'Cutoff',
 }
 
 interface NodeValue {
@@ -36,20 +36,20 @@ export interface LabState {
 }
 
 const instructions: Record<NodeId, string> = {
-  source: '读取固定资料', draft: '提取核心结论', links: '检查资料中的链接',
-  review: '审查摘要', report: '合并审查与链接结果',
+  source: 'Read fixed source notes', draft: 'Extract core takeaways', links: 'Verify links in source notes',
+  review: 'Review summary', report: 'Combine review and link check results',
 }
 const explanations: Record<Scenario, string> = {
-  baseline: '基线已完成。选择一个情景，从这份基线观察哪些节点需要重新计算。',
-  changed: '摘要指令与输出都变了：生成摘要 → 审查摘要 → 汇总结果重新计算；读取资料、检查链接复用。',
-  unchanged: '强制重新生成摘要，但输出相同：受影响范围内的审查与汇总输入都未变，均提前截断；资料和链接分支直接复用。',
+  baseline: 'Baseline run completed. Pick a scenario to see which nodes rerun and which outputs stay cached.',
+  changed: 'Both the draft instruction and output changed: Draft summary -> Review draft -> Build report rerun, while Read source and Check links are reused.',
+  unchanged: 'Draft summary was forced to rerun, but its output stayed identical: Review draft and Build report sit inside the frontier with unchanged inputs, so both hit early cutoff; source and links are reused.',
 }
 const baselineReasons: Record<NodeId, string> = {
-  source: '固定资料已读取，作为摘要与链接两条分支共同的基线输入。',
-  draft: '根据读取的资料与摘要阶段指令，生成基线摘要；输出供审查节点使用。',
-  links: '根据读取的资料，完成基线链接检查；这条分支与摘要分支独立。',
-  review: '根据生成的摘要，完成基线审查；输出供汇总节点使用。',
-  report: '合并审查结果与链接检查结果，保存完整的基线报告。',
+  source: 'Fixed source notes were read and serve as the shared baseline input for the summary and link branches.',
+  draft: 'Generated the baseline summary from the source notes and draft instruction; output feeds the review step.',
+  links: 'Verified links in the source notes on an independent branch from the summary.',
+  review: 'Reviewed the baseline summary; output feeds the final report.',
+  report: 'Combined the review and link check outputs into the saved baseline report.',
 }
 
 function effectiveInput(parents: readonly NodeId[], values: Record<NodeId, NodeState>, instruction: string) {
@@ -58,10 +58,10 @@ function effectiveInput(parents: readonly NodeId[], values: Record<NodeId, NodeS
 
 function evaluate(id: NodeId, values: Record<NodeId, NodeState>, expanded = false): string {
   switch (id) {
-    case 'source': return '资料：增量计算只处理受影响的部分；参考链接 /notes/incremental。'
-    case 'draft': return expanded ? '摘要：输入变化后，仅重算受影响的节点；输出相同则停止传播。' : '摘要：仅重算受影响的节点。'
-    case 'links': return '链接检查：/notes/incremental 可用（固定示例）。'
-    case 'review': return `审查通过｜${values.draft.output}`
+    case 'source': return 'Source: Incremental recompute processes only affected steps; reference link /notes/incremental.'
+    case 'draft': return expanded ? 'Summary: Recompute only affected nodes after an input change; stop propagation if outputs stay equal.' : 'Summary: Recompute only affected nodes.'
+    case 'links': return 'Link check: /notes/incremental reachable (fixed example).'
+    case 'review': return `Review passed | ${values.draft.output}`
     case 'report': return `${values.review.output}\n${values.links.output}`
   }
 }
@@ -95,24 +95,24 @@ export function runScenario(scenario: Scenario): LabState {
     if (node.parents.some((parent) => frontier.has(parent))) frontier.add(node.id)
     const previous = baseline.nodes[node.id]
     const instruction = node.id === 'draft' && scenario === 'changed'
-      ? '提取核心结论并补充传播边界' : instructions[node.id]
+      ? 'Extract core takeaways and include propagation boundaries' : instructions[node.id]
     const input = effectiveInput(node.parents, values, instruction)
     const common = { id: node.id, input, output: previous.output }
     if (!frontier.has(node.id)) {
       values[node.id] = { ...common, status: 'reused', reuseCause: 'outside-frontier', reason: node.id === 'source'
-        ? '资料没有变化，位于受影响范围之外，直接复用已保存的读取结果。'
-        : '资料没有变化，摘要分支的变化不会影响链接分支，复用链接检查结果。' }
+        ? 'Source notes did not change and sit outside the affected frontier, so the saved read is reused.'
+        : 'Source notes did not change, and changes on the draft branch do not reach the link branch, so link results are reused.' }
     } else if (node.id === 'draft' || input !== previous.input) {
       const output = evaluate(node.id, values, scenario === 'changed')
       values[node.id] = { ...common, output, status: 'rerun', outputChanged: output !== previous.output,
         reason: node.id === 'draft'
-          ? (scenario === 'changed' ? '阶段指令改变，重新生成摘要；新输出与基线不同，变化继续向下游传播。' : '输入未变，但用户明确要求摘要重新执行；新输出与基线相同，下游收到的摘要没有变化。')
-          : (node.id === 'review' ? '收到的新摘要与基线不同，有效输入改变，因此重新审查。' : '审查结果改变，合并后的有效输入改变，因此重新汇总；链接结果仍复用。') }
+          ? (scenario === 'changed' ? 'The draft instruction changed, so the summary was regenerated; the new output differs from baseline and propagates downstream.' : 'Inputs stayed the same, but this node was forced to rerun; the new output matches baseline, so downstream inputs did not change.')
+          : (node.id === 'review' ? 'The incoming summary differs from baseline, changing this node\'s effective input, so review reran.' : 'The review output changed, altering the merged effective input, so the report reran while link results stayed reused.') }
     } else {
       values[node.id] = { ...common, status: 'cutoff', boundary: 'unchanged-input',
         reason: node.id === 'review'
-          ? '上游摘要重新计算后输出相同，本节点在受影响范围内，但有效输入与基线一致，提前截断并保留原审查结果。'
-          : '汇总仍属于摘要的传递影响范围，但审查和链接结果都没变，有效输入与基线一致，因此也标记为提前截断。' }
+          ? 'The upstream draft reran with the same output. This node is inside the frontier, but its effective input matches baseline, so it cuts off early and keeps the cached review.'
+          : 'Build report sits in the transitive frontier of draft, but neither review nor links changed, so its effective input matches baseline and hits early cutoff.' }
     }
   }
   return finish(scenario, values)

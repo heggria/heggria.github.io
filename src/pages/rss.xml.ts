@@ -1,19 +1,25 @@
 import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
-import { published, newestFirst } from '../lib/posts'
+import { published, newestFirst, postLang, postDisplayDescription } from '../lib/posts'
 
 export async function GET(context: { site: URL }) {
   const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
   return rss({
-    title: 'Heggria 的文章',
-    description: '和 AI 搭档们一起写代码，以及一路上想明白的事。',
+    title: 'Heggria · Writing',
+    description: 'Notes on writing production software with AI coding agents, developer tools, and engineering trade-offs.',
     site: context.site,
-    customData: '<language>zh-CN</language>',
-    items: posts.map(post => ({
-      title: post.data.title,
-      description: post.data.description || post.data.title,
-      pubDate: post.data.date,
-      link: `/writing/${post.id}/`,
-    })),
+    customData: '<language>en</language>',
+    items: posts.map(post => {
+      const lang = postLang(post)
+      const title = post.data.title_en
+        ? (lang === 'zh' ? `${post.data.title_en} (中文)` : post.data.title_en)
+        : post.data.title
+      return {
+        title,
+        description: postDisplayDescription(post),
+        pubDate: post.data.date,
+        link: `/writing/${post.id}/`,
+      }
+    }),
   })
 }

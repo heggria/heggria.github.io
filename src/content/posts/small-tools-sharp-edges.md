@@ -1,7 +1,9 @@
 ---
 title: "小工具，别越做越大"
+title_en: "Keep small tools small"
 date: 2026-07-14T00:00:00.000+08:00
 description: "工具能用以后，很容易一直往上加功能。我会先把最常用的那条路想清楚。"
+description_en: "Working tools attract extra modes and flags fast. Keep the primary path clear and let small commands compose."
 lang: zh
 tags: [工具, 产品]
 ---

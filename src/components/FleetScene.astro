@@ -6,13 +6,13 @@ const { blocked } = Astro.props
 ---
 <div class="fleet-scene" data-blocked={blocked} aria-hidden="true">
   <canvas></canvas>
-  <span class="fleet-tag" data-tag="gate">在这里互相审查</span>
-  <span class="fleet-tag main" data-tag="main">合进主干</span>
+  <span class="fleet-tag" data-tag="gate">Cross-review gate</span>
+  <span class="fleet-tag main" data-tag="main">Merged to main</span>
   <div class="fleet-legend">
     <span><i style="--c:var(--v-claude)"></i>Claude Code</span>
     <span><i style="--c:var(--v-codex)"></i>Codex</span>
     <span><i style="--c:var(--v-ag)"></i>Antigravity</span>
-    <span><i style="--c:var(--red)"></i>第一轮被打回 {Math.round(blocked * 100)}%</span>
+    <span><i style="--c:var(--red)"></i>Blocked on first round {Math.round(blocked * 100)}%</span>
   </div>
 </div>
 

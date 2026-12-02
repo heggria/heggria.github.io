@@ -1,14 +1,23 @@
 import rss from '@astrojs/rss'
 import { getCollection } from 'astro:content'
-import { dailyPublished, dailyNewestFirst } from '../../lib/posts'
+import { dailyPublished, dailyNewestFirst, dailyLang } from '../../lib/posts'
 
 export async function GET(context: { site: URL }) {
   const issues = (await getCollection('daily')).filter(dailyPublished).sort(dailyNewestFirst)
   return rss({
-    title: 'Heggria 的 AI 动向',
-    description: '每天傍晚整理一次当天值得看的 AI 消息，我看过再发。',
+    title: 'Heggria · AI Daily',
+    description: 'A daily radar of notable AI engineering news with primary source links, drafted by AI and reviewed before publishing.',
     site: context.site,
-    customData: '<language>zh-CN</language>',
-    items: issues.map(d => ({ title: d.data.title, description: d.data.description, pubDate: d.data.date, link: `/daily/${d.id}/` })),
+    customData: '<language>en</language>',
+    items: issues.map(d => {
+      const lang = dailyLang(d)
+      const title = d.data.title_en ? (lang === 'zh' ? `${d.data.title_en} (中文)` : d.data.title_en) : d.data.title
+      return {
+        title,
+        description: d.data.description_en || d.data.description,
+        pubDate: d.data.date,
+        link: `/daily/${d.id}/`,
+      }
+    }),
   })
 }

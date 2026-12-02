@@ -1,20 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import repositories from '../data/repositories.json'
-const descriptions: Record<string,string> = {
-  'heggria.github.io':'就是你正在看的这个网站。首页的发车表每小时从真实记录更新一次。',
-  heggria:'我的 GitHub 主页，会自动带上最近的文章和发布。',
+const descriptions: Record<string, string> = {
+  'heggria.github.io': 'The site you are reading now. Daily and weekly activity on the home page comes from personal repo summaries.',
+  heggria: 'My GitHub profile, refreshed automatically with recent public releases and writing.',
 }
-const sites = repositories.filter(r=>!r.archived&&!r.fork&&r.name!=='taskflow')
+const sites = repositories.filter(r => !r.archived && !r.fork && r.name !== 'taskflow')
 ---
-<BaseLayout title="项目与仓库 — Heggria" description="OpenDesign 核心开发者 Heggria 的项目：OpenDesign 与个人开源项目 taskflow。">
+<BaseLayout title="Work & Projects · Heggria" description="Projects by Heggria: core developer at OpenDesign and creator of taskflow.">
   <div class="page-width">
-    <header class="page-heading"><p class="eyebrow">项目</p><h1>在做的<em>项目。</em></h1><p>大部分时间我在 OpenDesign 写代码；剩下的时间，在打磨自己的开源项目 taskflow。两边的代码，都是我和几位 AI 搭档一起写、互相审过才合进去的。</p></header>
+    <header class="page-heading"><p class="eyebrow">Work</p><h1>What I'm <em>building.</em></h1><p>Most of my time goes into OpenDesign. Outside of that, I build and maintain my open-source project taskflow. On both sides, I write code alongside a few AI teammates who review each other's changes before anything lands.</p></header>
     <div class="ws-grid">
-      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">核心开发者</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>开源、本地优先的设计工具，GitHub 11 万+ Star。我是核心开发者之一，大部分时间都在这里。</p><small>团队项目 · nexu-io/open-design</small></a>
-      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">我自己的项目</span><h2>taskflow <sup>v1.0</sup></h2><p>让 AI 的多步工作可以检查：每一步依赖什么，中断了能接着做，条件变了也知道哪些要重来。1.0 还带上了控制台和本地网页界面。</p><small>设计案例与源码 ↗</small></a>
+      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">Core developer</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>An open-source, local-first AI design workspace with 110k+ stars on GitHub. I'm one of its core developers and spend most of my time here.</p><small>Team project · nexu-io/open-design</small></a>
+      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">Personal project</span><h2>taskflow <sup>v1.0</sup></h2><p>Declarative workflows for coding agents: see what each step depends on, resume after a stop, and recompute only what changed. v1.0 adds a control plane with CLI, MCP, and a local web UI.</p><small>Case study &amp; source ↗</small></a>
     </div>
-    <section class="work-group"><h2>这个网站和主页</h2>{sites.map(r=><div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name]}</span></div>)}</section>
-    <p class="repo-note">公开的仓库一共 {repositories.length} 个，2026-12-01 整理过一遍。<a href="https://github.com/heggria?tab=repositories">去 GitHub 看最新的 ↗</a></p>
+    <section class="work-group"><h2>This site and profile</h2>{sites.map(r => <div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name] ?? r.description}</span></div>)}</section>
+    <p class="repo-note">{repositories.length} public repositories, cleaned up on 2026-12-01. <a href="https://github.com/heggria?tab=repositories">See the latest on GitHub ↗</a></p>
   </div>
 </BaseLayout>

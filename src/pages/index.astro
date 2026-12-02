@@ -4,97 +4,117 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
 import life from '../data/life.json'
-import { published, newestFirst, formatDate, postLink } from '../lib/posts'
+import { published, newestFirst, formatDate, postLink, postLang, postDisplayTitle } from '../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
 const pct = (x: number) => Math.round(x * 100)
-const statusText: Record<string, string> = { LANDED: '已合进主干', DISPATCHED: '已发车', SEALED: '准备发车', BOARDING: '正在上车' }
-const gateText: Record<string, string> = { PASS: '通过', FAIL: '打回', '—': '—' }
-const snapshot = fleet.generated_at.replace('T', ' ').slice(5, 16)
-const since = fleet.since ? fleet.since.slice(5).replace('-', ' 月 ') + ' 日' : ''
-const stations = ['一个想法', '拆成小事', 'AI 动手', '互相审查', '留下凭据', '搭车', '合进主干']
+const spawnedShare = fleet.sessions_14d.total > 0 ? pct(fleet.sessions_14d.agent_spawned / fleet.sessions_14d.total) : 0
+const formatSince = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  if (!y || !m || !d) return iso
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+const since = fleet.since ? formatSince(fleet.since) : ''
+const stations = ['An idea', 'Small scope', 'Agent builds', 'Cross-review', 'Receipt', 'Batch', 'Merged to main']
 const lifeItems: { title: string; text: string; href?: string }[] = life.items
 const route: { city: string; note: string }[] = life.route ?? []
 ---
-<BaseLayout title="Heggria — 和 AI 搭档们一起写代码" description="Heggria，OpenDesign 核心开发者，在上海。平时和几个 AI 一起写代码，这里放我做的项目和写的文章。">
+<BaseLayout title="Heggria · Writing code with AI teammates" description="Heggria, core developer at OpenDesign in Shanghai. Writing production code together with AI coding agents, plus projects and engineering notes.">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
-      <p class="cr-greet"><span data-greet>你好</span><span class="sep">·</span>上海现在 <span class="cr-clock" data-clock>--:--</span></p>
-      <h1 id="cr-title">我是 Heggria，<br><em>和 AI 搭档们<br class="br-m">一起写代码。</em></h1>
-      <p class="cr-lede">我在上海，是 <a href="https://github.com/nexu-io/open-design">OpenDesign</a> 的核心开发者之一。现在写代码基本都是和几个 AI 一起：它们写、互相挑错，我来拍板，出了问题也是我兜着。这个网站放我做的项目和写的东西。</p>
+      <p class="cr-greet"><span data-greet>Hi there</span><span class="sep">·</span>Shanghai <span class="cr-clock" data-clock>--:--</span></p>
+      <h1 id="cr-title">I'm Heggria,<br><em>I write code with<br class="br-m"> my AI teammates.</em></h1>
+      <p class="cr-lede">I live in Shanghai and I'm one of the core developers at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>. Most days I build software together with a few AI agents: they write code and review each other's diffs, while I set boundaries, make the calls, and own what ships. This site holds the projects I build and the notes I write.</p>
       <div class="cr-crew-wrap">
-        <p class="cr-crew-title">我的搭档们</p>
+        <p class="cr-crew-title">My teammates</p>
         <ul class="cr-crew">
-          <li><i></i><b>Claude Code</b><span>写代码，也帮忙看代码</span></li>
-          <li><i></i><b>Codex</b><span>写得最多，挑错最认真</span></li>
-          <li><i></i><b>Antigravity</b><span>帮大家排排活</span></li>
-          <li class="human"><i></i><b>我</b><span>拿主意，兜底</span></li>
+          <li><i></i><b>Claude Code</b><span>Writes code and reviews diffs</span></li>
+          <li><i></i><b>Codex</b><span>Writes the most, toughest on review</span></li>
+          <li><i></i><b>Antigravity</b><span>Helps coordinate the work</span></li>
+          <li class="human"><i></i><b>Me</b><span>Makes the calls, owns the result</span></li>
         </ul>
       </div>
     </section>
 
     <section class="board" aria-labelledby="board-title">
       <header class="board-head">
-        <h2 id="board-title"><span class="flap-word" data-flap>DEPARTURES</span><small>最近的发车表</small></h2>
-        <span class="board-note">{snapshot} 更新</span>
+        <h2 id="board-title"><span class="flap-word" data-flap>RECENT MERGES</span><small>Daily summary</small></h2>
+        <span class="board-note">Updated {fleet.updated_date} · personal repos</span>
       </header>
-      <div class="board-table" role="table" aria-label="最近的发车">
-        <div class="board-row board-cols" role="row"><span role="columnheader">时间</span><span role="columnheader">车次</span><span role="columnheader">几件事</span><span role="columnheader">审查</span><span role="columnheader">状态</span></div>
-        {fleet.departures.map((d) => (
-          <div class={`board-row s-${d.status.toLowerCase()}`} role="row">
-            <span role="cell" class="mono"><span data-flap>{d.time}</span><small>{d.date}</small></span>
-            <span role="cell" class="mono" data-flap>{d.train}</span>
-            <span role="cell" class="mono" data-flap>{String(d.units).padStart(2, '0')}</span>
-            <span role="cell" class={`gate gate-${d.gate === 'PASS' ? 'pass' : d.gate === 'FAIL' ? 'fail' : 'none'}`}>{gateText[d.gate] ?? d.gate}</span>
-            <span role="cell" class="status"><i></i>{statusText[d.status] ?? d.status}</span>
-          </div>
-        ))}
+      <div class="board-table" role="table" aria-label="Daily merge summary">
+        <div class="board-row board-cols" role="row"><span role="columnheader">Date</span><span role="columnheader">Batches</span><span role="columnheader">Tasks</span><span role="columnheader">Checks</span><span role="columnheader">Status</span></div>
+        {fleet.daily_summary.map((d) => {
+          const allPassed = d.checks_passed >= d.checks_total
+          const rate = d.checks_total > 0 ? pct(d.checks_passed / d.checks_total) : 100
+          return (
+            <div class={`board-row ${allPassed ? 's-landed' : 's-dispatched'}`} role="row">
+              <span role="cell" class="mono" data-flap>{d.date}</span>
+              <span role="cell" class="mono" data-flap>{String(d.batches).padStart(2, '0')}</span>
+              <span role="cell" class="mono" data-flap>{String(d.units).padStart(2, '0')}</span>
+              <span role="cell" class={`mono gate ${allPassed ? 'gate-pass' : 'gate-mixed'}`}>{d.checks_passed}/{d.checks_total}</span>
+              <span role="cell" class="status"><i></i>{allPassed ? 'All checks passed' : `${rate}% passed on first try`}</span>
+            </div>
+          )
+        })}
       </div>
-      <p class="board-foot">每一趟车装着几件做完的小事。每件事由一位 AI 搭档在自己的分支里做完，再请另一家的模型审过，才一起合进主干。这张表每小时从真实记录更新一次，只公开车次和数量。</p>
+      {fleet.weekly_summary.length > 0 && (
+        <div class="board-weeks" aria-label="Weekly totals">
+          <span class="board-weeks-label">Weekly</span>
+          <div class="board-weeks-list">
+            {fleet.weekly_summary.map((w) => (
+              <span class="board-week">
+                <b class="mono">{w.week}</b>
+                <span>{w.batches} batches · {w.units} tasks · {w.checks_passed}/{w.checks_total} checks</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      <p class="board-foot">Each batch carries finished tasks from personal repositories. Every task runs in its own branch, gets reviewed by a model from a different vendor, and merges only after checks pass. Aggregated by day and week.</p>
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
-      <div class="cr-label"><h2 id="gate-title">最近的<em>数字</em></h2><small>从 {since} 开始记</small></div>
+      <div class="cr-label"><h2 id="gate-title">Recent <em>numbers</em></h2><small>Tracked since {since} · personal repos</small></div>
       <div class="gate-grid">
-        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>的代码第一轮会被另一个 AI 打回来。</p><small>{g.reviews} 次互相审查</small></div>
-        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>的审查意见确实是问题，都已经修掉。</p><small>{g.findings_raised} 条审查意见</small></div>
-        <div><strong>{pct(g.train_check_pass)}<sup>%</sup></strong><p>的发车一次就过了整体检查。</p><small>{g.train_checks} 次发车检查</small></div>
-        <div><strong>{g.units_landed}</strong><p>件事做完、合进了主干，平均每件 AI 花了 {g.agent_minutes_per_unit} 分钟。</p><small>需要拍板时才叫我</small></div>
-        <div><strong>{fleet.sessions_14d}</strong><p>次 AI 对话，最近两周。</p><small>一半以上是 AI 自己开的</small></div>
-        <div><strong>{fleet.delegate.runs}</strong><p>次派活：同一份任务说明，交给不同的搭档。</p><small>Codex {fleet.delegate.codex} 次 · Claude {fleet.delegate.claude} 次</small></div>
+        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>of changes get sent back on the first review by another model.</p><small>{g.reviews} cross-vendor reviews</small></div>
+        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>of review findings were real issues and got fixed before merge.</p><small>{g.findings_raised} review findings</small></div>
+        <div><strong>{pct(g.batch_check_pass)}<sup>%</sup></strong><p>of merge batches passed full verification on the first try.</p><small>{g.batch_checks} batch checks</small></div>
+        <div><strong>{g.units_landed}</strong><p>tasks landed on main, averaging {g.agent_minutes_per_unit} minutes of agent time each.</p><small>Only pings me for decisions</small></div>
+        <div><strong>{fleet.sessions_14d.total}</strong><p>agent sessions across personal repos in the last 14 days.</p><small>{fleet.sessions_14d.agent_spawned} ({spawnedShare}%) started by agents</small></div>
+        <div><strong>{fleet.dispatches.runs}</strong><p>structured task handoffs sent across different coding agents.</p><small>Codex {fleet.dispatches.codex} · Claude {fleet.dispatches.claude}</small></div>
       </div>
     </section>
 
     <section class="track" aria-labelledby="track-title">
-      <div class="cr-label"><h2 id="track-title">一件事是<em>怎么做完的</em></h2></div>
+      <div class="cr-label"><h2 id="track-title">How a task <em>gets done</em></h2></div>
       <ol class="track-line">
         {stations.map((s, i) => <li style={`--i:${i}`}><i></i><span>{s}</span></li>)}
         <b class="track-train" aria-hidden="true"></b>
       </ol>
       <div class="track-notes">
-        <p><em>各干各的</em>每件小事有自己的分支和工作区，几位搭档同时干活，也不会互相踩脚。</p>
-        <p><em>互相把关</em>先跑自动检查，再请另一家的模型看改动。过了就留一张凭据，和那次提交绑在一起。</p>
-        <p><em>有事叫醒</em>PR、CI、评审和消息汇到一处，该谁接手就叫醒谁。</p>
-        <p><em>共同记忆</em>所有机器上的搭档共用一份记忆，每一条都写着什么时候核实过、什么时候过期。</p>
+        <p><em>Isolated branches</em>Each task gets its own git worktree, so several agents can work in parallel without stepping on each other.</p>
+        <p><em>Cross-vendor checks</em>Automated checks run first, then a model from a different vendor reviews the diff. Passing runs leave a receipt tied to the commit.</p>
+        <p><em>Wake when needed</em>Pull requests, CI, reviews, and messages flow into one log so the right agent picks up when it is time to act.</p>
+        <p><em>Shared memory</em>Agents across my machines share one set of plain notes, each stamped with when it was verified and when it expires.</p>
       </div>
     </section>
 
     <section class="cr-work" aria-labelledby="work-title">
-      <div class="cr-label"><h2 id="work-title">我在做的</h2><a href="/work/">项目和仓库 ↗</a></div>
+      <div class="cr-label"><h2 id="work-title">Selected <em>work</em></h2><a href="/work/">Projects &amp; repos ↗</a></div>
       <div class="cr-cards">
-        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>核心开发者</span><h3>OpenDesign</h3><p>开源、本地优先的 AI 设计工作台，GitHub 11 万+ Star。我是核心开发者之一，大部分时间都在这里。</p><small>团队项目 ↗</small></a>
-        <a class="cr-card tf" href="/work/taskflow/"><span>我自己的项目</span><h3>taskflow <sup>v1.0</sup></h3><p>让 AI 的多步工作可以检查：每一步依赖什么，中断了能接着做，条件变了也知道哪些要重来。</p><small>设计案例和源码 ↗</small></a>
+        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>Core developer</span><h3>OpenDesign</h3><p>An open-source, local-first AI design workspace with 110k+ stars on GitHub. I'm one of its core developers and spend most of my time here.</p><small>Team project ↗</small></a>
+        <a class="cr-card tf" href="/work/taskflow/"><span>Personal project</span><h3>taskflow <sup>v1.0</sup></h3><p>Declarative workflows for coding agents. Inspect what each step depends on, resume after an interruption, and recompute only what changed.</p><small>Case study &amp; source ↗</small></a>
       </div>
     </section>
 
     {lifeItems.length > 0 && (
       <section class="cr-life" aria-labelledby="life-title">
-        <div class="cr-label"><h2 id="life-title">工作<em>之外</em></h2></div>
+        <div class="cr-label"><h2 id="life-title">Outside of <em>work</em></h2></div>
         {life.intro && <p class="life-intro">{life.intro}</p>}
         {route.length > 0 && (
-          <ol class="life-route" aria-label="住过的城市">
+          <ol class="life-route" aria-label="Cities I have lived in">
             {route.map((r, i) => <li class={i === route.length - 1 ? 'now' : undefined}><i></i><b>{r.city}</b><span>{r.note}</span></li>)}
           </ol>
         )}
@@ -103,14 +123,31 @@ const route: { city: string; note: string }[] = life.route ?? []
     )}
 
     <section class="cr-notes" aria-labelledby="notes-title">
-      <div class="cr-label"><h2 id="notes-title">最近<em>写的</em></h2><a href="/writing/">全部 {posts.length} 篇 ↗</a></div>
-      <div class="cr-note-list">{notes.map((post) => <a href={postLink(post)}><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span>{post.data.title}</span><i aria-hidden="true">↗</i></a>)}</div>
+      <div class="cr-label"><h2 id="notes-title">Recent <em>writing</em></h2><a href="/writing/">All {posts.length} posts ↗</a></div>
+      <div class="cr-note-list">
+        {notes.map((post) => {
+          const lang = postLang(post)
+          return (
+            <a href={postLink(post)}>
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span class="cr-note-title">
+                {postDisplayTitle(post)}
+                {lang === 'zh' && <span class="lang-badge">中文</span>}
+              </span>
+              <i aria-hidden="true">↗</i>
+            </a>
+          )
+        })}
+      </div>
     </section>
 
     <section class="cr-contact">
-      <h2>想聊聊的话，<em>写信给我。</em></h2>
-      <p>在和 AI 一起干活、遇到了问题，或者就是想打个招呼，都可以给我写信。</p>
-      <a href="mailto:bshengtao@gmail.com">bshengtao@gmail.com ↗</a>
+      <h2>Want to talk? <em>Say hi.</em></h2>
+      <p>If you also build with coding agents, have a question about a project, or just want to say hello, send me an email or find me on X.</p>
+      <div class="cr-contact-links">
+        <a href="mailto:bshengtao@gmail.com">bshengtao@gmail.com ↗</a>
+        <a href="https://x.com/heggriabu">@heggriabu on X ↗</a>
+      </div>
     </section>
   </div>
 </BaseLayout>
@@ -127,10 +164,10 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-greet [data-greet] { color: var(--text); font-weight: 500 }
   .cr-greet .sep { opacity: .5 }
   .cr-clock { font-family: var(--mono); color: var(--hi) }
-  .cr-hero h1 { font: 500 clamp(38px, 5vw, 72px)/1.22 var(--display); letter-spacing: -0.02em; margin: 34px 0 30px }
+  .cr-hero h1 { font: 500 clamp(38px, 5vw, 72px)/1.18 var(--display); letter-spacing: -0.02em; margin: 34px 0 30px }
   .cr-hero h1 em { font-style: normal; color: var(--hi) }
   .br-m { display: none }
-  .cr-lede { max-width: 600px; font-size: 18px; line-height: 2; color: var(--text); opacity: .86 }
+  .cr-lede { max-width: 600px; font-size: 18px; line-height: 1.9; color: var(--text); opacity: .86 }
   .cr-lede a { border-bottom: 1px solid var(--hi) }
   .cr-crew-wrap { margin-top: 40px }
   .cr-crew-title { font-size: 13px; color: var(--muted); margin-bottom: 12px }
@@ -144,25 +181,27 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-crew span { color: var(--muted) }
   @keyframes pulse { 50% { opacity: .4 } }
 
-  /* the departures board stays a dark physical object in both themes */
+  /* the activity board stays a dark physical object in both themes */
   .board { background: var(--board-bg); color: var(--board-text); border-radius: 18px; padding: 30px 32px 24px; box-shadow: 0 30px 70px -40px rgba(40, 20, 5, .55) }
-  .board-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px }
-  .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 26px var(--mono); letter-spacing: 4px; color: #f2a65a }
+  .board-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; gap: 12px }
+  .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 24px var(--mono); letter-spacing: 3px; color: #f2a65a }
   .board-head small { font: 14px 'DM Sans', 'PingFang SC', sans-serif; letter-spacing: 0; color: var(--board-muted) }
   .board-note { font: 12px var(--mono); color: var(--board-muted) }
-  .board-row { display: grid; grid-template-columns: 1.1fr 1.3fr .7fr .8fr 1.3fr; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
+  .board-row { display: grid; grid-template-columns: 1.3fr .8fr .8fr .9fr 1.6fr; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
   .board-cols { font-size: 12px; color: var(--board-muted); border-top: 0 }
-  .board-row .mono { font-size: 19px; letter-spacing: 1px; color: var(--board-text) }
-  .board-row small { font-size: 11px; color: var(--board-muted); margin-left: 10px; letter-spacing: 0 }
-  .gate { font-size: 15px } .gate-pass { color: #b8d98a } .gate-fail { color: #ff8a73 } .gate-none { color: var(--board-muted) }
+  .board-row .mono { font-size: 18px; letter-spacing: .5px; color: var(--board-text) }
+  .gate { font-size: 16px } .gate-pass { color: #b8d98a } .gate-mixed { color: #f2a65a } .gate-fail { color: #ff8a73 }
   .status { display: flex; align-items: center; gap: 10px; font-size: 14px }
-  .status i { width: 8px; height: 8px; border-radius: 50% }
+  .status i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0 }
   .s-landed .status i { background: #b8d98a }
   .s-dispatched .status i { background: #f2a65a }
-  .s-boarding .status { color: #f2a65a } .s-boarding .status i { background: #f2a65a; animation: pulse 1s steps(2) infinite }
-  .s-sealed .status { color: var(--board-muted) } .s-sealed .status i { border: 1px solid var(--board-muted) }
   [data-flap] { display: inline-block; white-space: pre }
-  .board-foot { margin-top: 18px; font-size: 13.5px; color: var(--board-muted); max-width: 780px; line-height: 1.9 }
+  .board-weeks { display: flex; align-items: baseline; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--board-line); font-size: 13px }
+  .board-weeks-label { font: 12px var(--mono); color: var(--board-muted); text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0 }
+  .board-weeks-list { display: flex; flex-wrap: wrap; gap: 10px 22px }
+  .board-week { display: inline-flex; align-items: baseline; gap: 8px; color: var(--board-muted) }
+  .board-week b { color: #f2a65a; font-size: 12.5px; font-weight: 500 }
+  .board-foot { margin-top: 18px; font-size: 13.5px; color: var(--board-muted); max-width: 780px; line-height: 1.85 }
 
   .cr-label { display: flex; align-items: baseline; gap: 22px; padding: 0 0 30px; margin-top: 110px }
   .cr-label h2 { font: 500 clamp(28px, 3vw, 38px)/1.2 var(--display); letter-spacing: -0.01em }
@@ -173,18 +212,18 @@ const route: { city: string; note: string }[] = life.route ?? []
   .gate-grid > div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 220px }
   .gate-grid strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
   .gate-grid sup { font-size: 24px; margin-left: 4px; vertical-align: 24px }
-  .gate-grid p { font-size: 15px; line-height: 1.85; max-width: 300px }
+  .gate-grid p { font-size: 15px; line-height: 1.75; max-width: 300px }
   .gate-grid small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
 
   .track-line { list-style: none; padding: 30px 0 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); position: relative }
   .track-line::before { content: ''; position: absolute; left: 6px; right: 6px; top: 36px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px) }
-  .track-line li { position: relative; display: flex; flex-direction: column; gap: 18px; font-size: 15px }
+  .track-line li { position: relative; display: flex; flex-direction: column; gap: 18px; font-size: 14.5px }
   .track-line li i { width: 14px; height: 14px; border: 2px solid var(--hi); background: var(--bg); border-radius: 50%; position: relative; z-index: 1 }
   .track-line li:last-of-type i { background: var(--hi) }
   .track-train { position: absolute; top: 31px; left: 0; width: 46px; height: 12px; background: var(--hi2); border-radius: 6px; box-shadow: 0 0 18px var(--hi2); animation: run 9s cubic-bezier(.6,0,.4,1) infinite; z-index: 2 }
   @keyframes run { 0% { left: 0; opacity: 0 } 6% { opacity: 1 } 88% { opacity: 1 } 100% { left: calc(100% - 46px); opacity: 0 } }
   .track-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; margin-top: 56px }
-  .track-notes p { font-size: 14.5px; color: var(--muted); line-height: 1.9 }
+  .track-notes p { font-size: 14.5px; color: var(--muted); line-height: 1.85 }
   .track-notes em { display: block; font: 500 19px var(--display); font-style: normal; color: var(--text); margin-bottom: 8px }
 
   .cr-cards { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px }
@@ -193,14 +232,14 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-card > span { font-size: 13px; color: var(--muted) }
   .cr-card h3 { font: 500 44px var(--display); letter-spacing: -0.02em; margin-top: 18px }
   .cr-card h3 sup { font: 11px var(--mono); border: 1px solid currentColor; border-radius: 999px; padding: 3px 8px; vertical-align: 24px }
-  .cr-card p { font-size: 15px; line-height: 1.85; max-width: 460px }
+  .cr-card p { font-size: 15px; line-height: 1.8; max-width: 460px }
   .cr-card small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
   .cr-card.od { background: var(--paper) }
   .cr-card.od:hover { border-color: color-mix(in srgb, var(--hi) 55%, transparent) }
   .cr .cr-card.tf, .cr .cr-card.tf:hover { background: var(--hi); border-color: var(--hi); color: var(--on-hi) }
   .cr-card.tf > span, .cr-card.tf small, .cr-card.tf p, .cr-card.tf h3 { color: var(--on-hi) }
 
-  .life-intro { font-size: 17px; line-height: 1.95; max-width: 620px; margin: -8px 0 40px }
+  .life-intro { font-size: 17px; line-height: 1.9; max-width: 620px; margin: -8px 0 40px }
   .life-route { list-style: none; padding: 0; margin: 0 0 44px; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; max-width: 860px }
   .life-route::before { content: ''; position: absolute; left: 8px; right: 33%; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, var(--hi) 0 8px, transparent 8px 14px); opacity: .55 }
   .life-route li { position: relative; display: flex; flex-direction: column; gap: 6px }
@@ -212,24 +251,26 @@ const route: { city: string; note: string }[] = life.route ?? []
   .life-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 860px }
   .life-grid > * { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px }
   .life-grid h3 { font: 500 20px var(--display); margin-bottom: 8px }
-  .life-grid p { font-size: 14.5px; color: var(--muted); line-height: 1.85 }
+  .life-grid p { font-size: 14.5px; color: var(--muted); line-height: 1.8 }
 
-  .cr-note-list a { display: grid; grid-template-columns: 120px 1fr 20px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 16.5px }
+  .cr-note-list a { display: grid; grid-template-columns: 120px 1fr 20px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 16.5px; align-items: baseline }
   .cr-note-list time { font: 12px var(--mono); color: var(--muted); align-self: center }
   .cr-note-list i { font-style: normal; color: var(--muted) }
 
   .cr-contact { margin-top: 110px; padding: 52px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px }
   .cr-contact h2 { font: 500 clamp(28px, 3.2vw, 40px)/1.3 var(--display); margin-bottom: 18px }
   .cr-contact h2 em { font-style: normal; color: var(--hi) }
-  .cr-contact > p { color: var(--muted); max-width: 640px; line-height: 1.95 }
-  .cr-contact > a { display: inline-block; margin-top: 26px; font: 500 20px var(--display); border-bottom: 1px solid var(--hi); padding-bottom: 6px }
+  .cr-contact > p { color: var(--muted); max-width: 640px; line-height: 1.85 }
+  .cr-contact-links { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 26px }
+  .cr-contact-links a { display: inline-block; font: 500 20px var(--display); border-bottom: 1px solid var(--hi); padding-bottom: 6px }
 
   @media (max-width: 850px) {
     .gate-grid { grid-template-columns: 1fr 1fr }
     .track-notes { grid-template-columns: 1fr 1fr }
     .cr-cards { grid-template-columns: 1fr }
-    .board-row { grid-template-columns: 1.1fr 1.2fr .6fr .8fr 1.3fr }
-    .board-row .mono { font-size: 16px }
+    .board-row { grid-template-columns: 1.2fr .7fr .7fr .8fr 1.4fr }
+    .board-row .mono { font-size: 15px }
+    .board-weeks { flex-direction: column; gap: 8px }
   }
   /* iPad landscape and small laptops: give the copy its own column */
   @media (max-width: 1300px) and (min-width: 1101px) {
@@ -250,13 +291,12 @@ const route: { city: string; note: string }[] = life.route ?? []
     .cr-lede { font-size: 16px }
     .board { padding: 22px 16px 16px; margin: 0 -4px }
     .board-head { flex-wrap: wrap; gap: 6px }
-    .board-head h2 { font-size: 20px; letter-spacing: 2px }
+    .board-head h2 { font-size: 18px; letter-spacing: 2px }
     .board-note { display: none }
-    .board-row { grid-template-columns: 62px 1fr 34px 44px; gap: 10px }
-    .board-row > :nth-child(5) { grid-column: 2 / -1; font-size: 12.5px; margin-top: -6px }
+    .board-row { grid-template-columns: 1fr 48px 48px 54px; gap: 10px }
+    .board-row > :nth-child(5) { grid-column: 1 / -1; font-size: 12.5px; margin-top: -6px }
     .board-cols > :nth-child(5) { display: none }
-    .board-row .mono { font-size: 15px }
-    .board-row small { display: none }
+    .board-row .mono { font-size: 14px }
     .gate-grid { grid-template-columns: 1fr }
     .gate-grid > div { min-height: 0 }
     .gate-grid strong { font-size: 52px }
@@ -276,13 +316,13 @@ const route: { city: string; note: string }[] = life.route ?? []
     .life-grid { grid-template-columns: 1fr; gap: 10px }
     .life-grid > * { padding: 18px 20px }
   }
-  @media (prefers-reduced-motion: reduce) { .track-train, .cr-crew i, .s-boarding .status i { animation: none } }
+  @media (prefers-reduced-motion: reduce) { .track-train, .cr-crew i { animation: none } }
 </style>
 
 <script>
   // greet by the hour in Shanghai, where the person behind the site is
   const parts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]))
-  const greetFor = (h: number) => (h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : h < 23 ? '晚上好' : '夜深了')
+  const greetFor = (h: number) => (h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : h < 23 ? 'Good evening' : 'Late night')
   const greet = document.querySelector<HTMLElement>('[data-greet]')
   const clock = document.querySelector<HTMLElement>('[data-clock]')
   const tick = () => {
@@ -294,7 +334,7 @@ const route: { city: string; note: string }[] = life.route ?? []
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!still) {
-    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-:'
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/'
     document.querySelectorAll<HTMLElement>('[data-flap]').forEach((el, n) => {
       const final = el.textContent ?? ''
       el.style.minWidth = `${final.length}ch`

@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content'
-import { published } from '../../lib/posts'
+import { published, archived } from '../../lib/posts'
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('posts')).filter(published)
+  const posts = (await getCollection('posts')).filter(post => published(post) || archived(post))
   return posts.map(post => ({ params: { id: post.id } }))
 }
 return Astro.redirect(`/writing/${Astro.params.id}/`, 301)

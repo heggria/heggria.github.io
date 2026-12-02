@@ -1,25 +1,79 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { published, newestFirst, yearOf, formatDate, readingMinutes, postLink } from '../../lib/posts'
+import { published, newestFirst, yearOf, formatDate, readingMinutes, postLink, postLang, postDisplayTitle } from '../../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
 const years = [...new Set(posts.map(yearOf))]
 ---
-<BaseLayout title="文章 — Heggria" description="Heggria 的全部文章：前端、agent 工具和开发中的具体问题。">
+<BaseLayout title="Writing · Heggria" description="Notes on working with AI coding agents, developer tools, and earlier frontend engineering.">
   <div class="page-width writing-page">
-    <header class="page-heading"><p class="eyebrow">写作 · 从 2022 年开始</p><h1>写过的<em>文章。</em></h1><p>2022 年开始写的。前几年主要是前端源码和工程笔记，最近在写和 AI 一起干活的事。老文章没改，保留当时的写法。</p></header>
-    <a class="writing-featured" href="/writing/recompute-case-study/"><span class="eyebrow">精选案例<br>2026.10</span><div><h2>改了一个输入，哪些工作需要重来？ <span aria-hidden="true">↗</span></h2><p>一个可操作的五步流程，解释 taskflow 的依赖传播、结果复用，以及不能跳过的检查。</p></div></a>
-    <div class="archive-tools"><label><span class="visually-hidden">按标题或标签筛选</span><input id="archive-query" type="search" placeholder="筛选标题、简介或标签" autocomplete="off" /></label><label><span class="visually-hidden">按年份筛选</span><select id="archive-year"><option value="all">全部年份</option>{years.map(y=><option value={y}>{y}</option>)}</select></label><span id="archive-count" aria-live="polite">{posts.length} 篇</span></div>
-    <div class="archive-list">{years.map(year=><section class="archive-year" data-year-group={year}><h2>{year}</h2><div>{posts.filter(p=>yearOf(p)===year).map(post=><a class="archive-row" href={postLink(post)} data-year={year} data-search={`${post.data.title} ${post.data.description||''} ${post.data.tags.join(' ')}`.toLowerCase()}><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date,true)}</time><span class="archive-title">{post.data.title}</span><span class="archive-duration">约 {readingMinutes(post.body)} 分钟</span><span aria-hidden="true">↗</span></a>)}</div></section>)}</div>
-    <p id="archive-empty" class="empty-state" hidden>没有匹配的文章。换个关键词，或选择全部年份。</p>
-    <p class="archive-search-hint">想查文章正文？<a href="/search/">使用全文搜索 ↗</a></p>
+    <header class="page-heading"><p class="eyebrow">Writing · Since 2022</p><h1>Notes &amp; <em>essays.</em></h1><p>Writing since 2022. Recent posts cover working with AI coding agents and engineering boundaries; earlier frontend notes are kept intact in their original Chinese without rewrites.</p></header>
+    <a class="writing-featured" href="/writing/recompute-case-study/">
+      <span class="eyebrow">Featured case study<br>2026.10</span>
+      <div>
+        <h2>Change one input: which steps need to rerun? <span class="lang-badge">中文</span> <span aria-hidden="true">↗</span></h2>
+        <p>An interactive five-step walkthrough of taskflow's dependency propagation, early cutoff, and conservative caching boundaries.</p>
+      </div>
+    </a>
+    <div class="archive-tools">
+      <label><span class="visually-hidden">Filter by title, summary, or tag</span><input id="archive-query" type="search" placeholder="Filter by title, summary, or tag" autocomplete="off" /></label>
+      <label><span class="visually-hidden">Filter by language</span><select id="archive-lang"><option value="all">All languages</option><option value="en">English</option><option value="zh">中文</option></select></label>
+      <label><span class="visually-hidden">Filter by year</span><select id="archive-year"><option value="all">All years</option>{years.map(y => <option value={y}>{y}</option>)}</select></label>
+      <span id="archive-count" aria-live="polite">{posts.length} posts</span>
+    </div>
+    <div class="archive-list">
+      {years.map(year => (
+        <section class="archive-year" data-year-group={year}>
+          <h2>{year}</h2>
+          <div>
+            {posts.filter(p => yearOf(p) === year).map(post => {
+              const lang = postLang(post)
+              const displayTitle = postDisplayTitle(post)
+              const searchBlob = `${post.data.title} ${post.data.title_en || ''} ${post.data.description || ''} ${post.data.description_en || ''} ${post.data.tags.join(' ')}`.toLowerCase()
+              return (
+                <a class="archive-row" href={postLink(post)} data-year={year} data-lang={lang} data-search={searchBlob}>
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, true)}</time>
+                  <span>
+                    <span class="archive-title" lang={!post.data.title_en && lang === 'zh' ? 'zh-CN' : undefined}>
+                      {displayTitle}
+                      {lang === 'zh' && <span class="lang-badge">中文</span>}
+                    </span>
+                    {post.data.title_en && <small class="archive-sub" lang="zh-CN">{post.data.title}</small>}
+                  </span>
+                  <span class="archive-duration">{readingMinutes(post.body)} min</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+    <p id="archive-empty" class="empty-state" hidden>No matching posts. Try another keyword, language, or year.</p>
+    <p class="archive-search-hint">Looking inside article text? <a href="/search/">Use full-text search ↗</a></p>
   </div>
   <script>
     const input = document.querySelector<HTMLInputElement>('#archive-query')!
+    const langSel = document.querySelector<HTMLSelectElement>('#archive-lang')!
     const year = document.querySelector<HTMLSelectElement>('#archive-year')!
     const rows = [...document.querySelectorAll<HTMLAnchorElement>('.archive-row')]
     const groups = [...document.querySelectorAll<HTMLElement>('.archive-year')]
-    const filter = () => { const q=input.value.trim().toLowerCase(); let count=0; for(const row of rows){row.hidden=!(row.dataset.search?.includes(q)&&(year.value==='all'||row.dataset.year===year.value));if(!row.hidden)count++}for(const group of groups)group.hidden=![...group.querySelectorAll<HTMLElement>('.archive-row')].some(row=>!row.hidden);document.querySelector('#archive-count')!.textContent=`${count} 篇`;document.querySelector<HTMLElement>('#archive-empty')!.hidden=count>0 }
-    input.addEventListener('input',filter);year.addEventListener('change',filter)
+    const filter = () => {
+      const q = input.value.trim().toLowerCase()
+      let count = 0
+      for (const row of rows) {
+        const matchQ = !q || Boolean(row.dataset.search?.includes(q))
+        const matchLang = langSel.value === 'all' || row.dataset.lang === langSel.value
+        const matchYear = year.value === 'all' || row.dataset.year === year.value
+        row.hidden = !(matchQ && matchLang && matchYear)
+        if (!row.hidden) count++
+      }
+      for (const group of groups) group.hidden = ![...group.querySelectorAll<HTMLElement>('.archive-row')].some(row => !row.hidden)
+      document.querySelector('#archive-count')!.textContent = `${count} ${count === 1 ? 'post' : 'posts'}`
+      document.querySelector<HTMLElement>('#archive-empty')!.hidden = count > 0
+    }
+    input.addEventListener('input', filter)
+    langSel.addEventListener('change', filter)
+    year.addEventListener('change', filter)
   </script>
 </BaseLayout>
