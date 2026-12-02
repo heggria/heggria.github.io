@@ -1,0 +1,104 @@
+<!--
+Brief:
+- Answers: How a three-layer publishing gate stops both literal leaks and semantic leaks without building an unread review backlog.
+- Claim: Regex lint stops literal leaks; semantic rules and single-card sign-off catch the rest.
+- Reader: Engineers automating technical writing or social publishing with LLMs.
+- Budget: Embedded doc diagram (7 nodes <= 12, min font 12px, 4px grid).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="464" viewBox="0 0 1180 464" role="img" aria-labelledby="t3 d3">
+  <title id="t3">Regex lint stops literal leaks; semantic rules and single-card sign-off catch the rest</title>
+  <desc id="d3">Three-layer publishing pipeline showing draft generation passing through Layer 1 deterministic regex lint, Layer 2 semantic boundary rules, and Layer 3 single-card human sign-off with a 48-hour expiry instead of a backlog queue, before static site publishing.</desc>
+
+  <defs>
+    <marker id="arr-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#f2a65a"/>
+    </marker>
+    <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ff7b6b"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#b0a89f"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'DM Sans', 'Helvetica Neue', Arial, sans-serif; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1180" height="464" rx="16" fill="#1a1613" stroke="#3a342f" stroke-width="1"/>
+
+  <!-- Claim title -->
+  <text x="32" y="44" font-size="20" font-weight="600" fill="#f2ece4" class="serif">Regex lint stops literal leaks; semantic rules and human sign-off catch the rest</text>
+  <text x="32" y="68" font-size="12" fill="#b0a89f" class="mono">Three-layer gate for AI-assisted drafts · zero backlog queue · original essays never auto-publish</text>
+
+  <!-- L4 Container: Automated Gate -->
+  <rect x="32" y="96" width="532" height="216" rx="12" fill="#211c18" stroke="#453e38" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="120" font-size="12" font-weight="600" fill="#b0a89f" class="mono">AUTOMATED PRE-FLIGHT (FAIL-CLOSED)</text>
+
+  <!-- Node 1: Draft from personal logs -->
+  <rect x="48" y="144" width="148" height="92" rx="10" fill="#27221d" stroke="#635d58" stroke-width="1.5"/>
+  <text x="64" y="176" font-size="14" font-weight="600" fill="#f2ece4">Drafting pass</text>
+  <text x="64" y="198" font-size="12" fill="#b0a89f" class="mono">Personal logs</text>
+  <text x="64" y="218" font-size="12" fill="#b0a89f">Layer 2 prompt</text>
+
+  <!-- Node 2: Layer 1 Deterministic Lint -->
+  <rect x="228" y="140" width="164" height="100" rx="10" fill="#27221d" stroke="#f2a65a" stroke-width="2"/>
+  <text x="244" y="172" font-size="14" font-weight="600" fill="#f2a65a">Layer 1: Regex lint</text>
+  <text x="244" y="194" font-size="12" fill="#f2ece4" class="mono">Literal blocklist</text>
+  <text x="244" y="214" font-size="12" fill="#b0a89f">Tokens, IPs, paths</text>
+
+  <!-- Node 3: SHA-256 Lock Receipt -->
+  <rect x="424" y="144" width="124" height="92" rx="10" fill="#27221d" stroke="#635d58" stroke-width="1.5"/>
+  <text x="440" y="176" font-size="14" font-weight="600" fill="#f2ece4">Lock receipt</text>
+  <text x="440" y="198" font-size="12" fill="#b0a89f" class="mono">SHA-256 hash</text>
+  <text x="440" y="218" font-size="12" fill="#b0a89f">48h lazy TTL</text>
+
+  <!-- L4 Container: Human Boundary -->
+  <rect x="644" y="96" width="268" height="216" rx="12" fill="#27221d" stroke="#f2a65a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="660" y="120" font-size="12" font-weight="600" fill="#f2a65a" class="mono">HUMAN BOUNDARY (ZERO QUEUE)</text>
+
+  <!-- Node 4: Layer 3 Single-Card Sign-Off (L1 Primary) -->
+  <rect x="664" y="140" width="228" height="100" rx="10" fill="#27221d" stroke="#f2a65a" stroke-width="2.5"/>
+  <text x="680" y="172" font-size="15" font-weight="600" fill="#f2a65a">Layer 3: Single card</text>
+  <text x="680" y="194" font-size="12" fill="#f2ece4" class="mono">Approve / Revise / Skip</text>
+  <text x="680" y="214" font-size="12" fill="#b0a89f">Catches semantic exposure</text>
+
+  <!-- Node 5: Public Static Site -->
+  <rect x="992" y="144" width="156" height="92" rx="10" fill="#f2a65a" stroke="#f2a65a" stroke-width="2"/>
+  <text x="1008" y="176" font-size="15" font-weight="600" fill="#181512">Public site</text>
+  <text x="1008" y="198" font-size="12" fill="#221e1a" class="mono">Static git push</text>
+  <text x="1008" y="218" font-size="12" fill="#221e1a">Hash verified</text>
+
+  <!-- Primary flow edges (labels sit cleanly in open gaps!) -->
+  <line x1="196" y1="190" x2="224" y2="190" stroke="#f2a65a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <line x1="392" y1="190" x2="420" y2="190" stroke="#f2a65a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <line x1="548" y1="190" x2="660" y2="190" stroke="#f2a65a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="580" y="178" font-size="12" fill="#f2ece4">0 errors</text>
+  <line x1="892" y1="190" x2="988" y2="190" stroke="#f2a65a" stroke-width="2.5" marker-end="url(#arr-hi)"/>
+  <text x="928" y="178" font-size="12" font-weight="600" fill="#f2a65a">approve</text>
+
+  <!-- Fail-fast path from Layer 1 -->
+  <path d="M 310 240 L 310 276 L 122 276 L 122 240" fill="none" stroke="#ff7b6b" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-err)"/>
+  <text x="136" y="296" font-size="12" fill="#ff7b6b">Lint fail: retry once, then hard abort</text>
+
+  <!-- Feedback loop from Human review to Layer 2 semantic rules -->
+  <path d="M 744 240 L 744 388 L 412 388" fill="none" stroke="#ff7b6b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-err)"/>
+  <text x="428" y="376" font-size="12" font-weight="600" fill="#ff7b6b">Human catches semantic leak -&gt; add Layer 2 rule</text>
+
+  <!-- Node 6: Layer 2 Semantic Rules (bottom-left) -->
+  <rect x="32" y="344" width="376" height="88" rx="10" fill="#27221d" stroke="#635d58" stroke-width="1.5"/>
+  <text x="48" y="372" font-size="14" font-weight="600" fill="#f2ece4">Layer 2: Semantic boundary rules</text>
+  <text x="48" y="394" font-size="12" fill="#b0a89f">Forbids unpatched weaknesses &amp; credential layouts</text>
+  <text x="48" y="414" font-size="12" fill="#b0a89f">even when described without literal secrets or IPs.</text>
+  <line x1="122" y1="344" x2="122" y2="244" stroke="#b0a89f" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+
+  <!-- Node 7: Expire / Drop (bottom-right) -->
+  <rect x="816" y="344" width="332" height="88" rx="10" fill="#211c18" stroke="#3a342f" stroke-width="1"/>
+  <text x="832" y="372" font-size="14" font-weight="600" fill="#f2ece4">Ignored card = dropped (no backlog)</text>
+  <text x="832" y="394" font-size="12" fill="#b0a89f">No inbox queue to triage later; receipts expire.</text>
+  <text x="832" y="414" font-size="12" fill="#b0a89f">Original essays never auto-publish.</text>
+  <line x1="848" y1="240" x2="848" y2="340" stroke="#b0a89f" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arr-muted)"/>
+  <text x="860" y="330" font-size="12" fill="#b0a89f">ignored (48h)</text>
+</svg>

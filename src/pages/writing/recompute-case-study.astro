@@ -1,14 +1,25 @@
 ---
 import fs from 'node:fs'
-import { getEntry, render } from 'astro:content'
-import PostLayout from '../../layouts/PostLayout.astro'
+import { getCollection, getEntry, render } from 'astro:content'
+import PostLayout, { type RelatedItem } from '../../layouts/PostLayout.astro'
 import FlowLab from '../../components/FlowLab.astro'
-import { readingMinutes, wordCountOf, postLang, excerptOf } from '../../lib/posts'
+import {
+  readingMinutes,
+  wordCountOf,
+  postLang,
+  excerptOf,
+  relatedPosts,
+  postLink,
+  postDisplayTitle,
+  postDisplayDescription,
+  dateOnly,
+} from '../../lib/posts'
 import { siteOrigin } from '../../lib/site'
 
 const post = await getEntry('posts', 'recompute-case-study')
 if (!post) throw new Error('Missing post: recompute-case-study')
 
+const allPosts = await getCollection('posts')
 const { Content, headings } = await render(post)
 const origin = siteOrigin(Astro.site)
 const canonical = new URL(`/writing/${post.id}/`, origin).href
@@ -16,6 +27,13 @@ const ogFile = `/og/writing/${post.id}.jpg`
 const image = fs.existsSync(`public${ogFile}`) ? new URL(ogFile, origin).href : undefined
 const lang = postLang(post)
 const description = post.data.description || excerptOf(post.body) || post.data.title
+const related: RelatedItem[] = relatedPosts(post, allPosts, 2).map(p => ({
+  href: postLink(p),
+  title: postDisplayTitle(p),
+  date: dateOnly(p.data.date),
+  description: postDisplayDescription(p),
+  lang: postLang(p),
+}))
 ---
 <PostLayout
   title={post.data.title}
@@ -31,6 +49,7 @@ const description = post.data.description || excerptOf(post.body) || post.data.t
   image={image}
   headings={headings}
   markdownUrl={`/writing/${post.id}.md`}
+  related={related}
 >
   <div slot="exhibit" class="article-experiment"><FlowLab id="article-flow" /></div>
   <Content />

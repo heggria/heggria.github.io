@@ -2,9 +2,30 @@
 import fs from 'node:fs'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import PostLayout from '../../layouts/PostLayout.astro'
-import { published, archived, readingMinutes, wordCountOf, postLang, excerptOf } from '../../lib/posts'
+import PostLayout, { type RelatedItem } from '../../layouts/PostLayout.astro'
+import {
+  published,
+  archived,
+  readingMinutes,
+  wordCountOf,
+  postLang,
+  excerptOf,
+  relatedPosts,
+  postLink,
+  postDisplayTitle,
+  postDisplayDescription,
+  dateOnly,
+} from '../../lib/posts'
 import { siteOrigin } from '../../lib/site'
+
+const ENGLISH_KEY_POINTS: Record<string, string[]> = {
+  'read-only-diag-channel-for-agents': [
+    'Split server access into two paths: an allowlisted read-only diagnostic channel for routine checks, and 24-hour certificates for config changes and restarts.',
+    'Allowlists are enforced on both sides and parameters never touch a shell, blocking argument injection by design.',
+    'Diagnostic checks never read config files or print process command lines, keeping tokens out of agent output even before redaction.',
+    'Rollout lesson: OpenSSH uses first-match-wins per keyword, so a vendor CA on line 1 of sshd_config silently overrides an include on line 19.',
+  ],
+}
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts')
@@ -12,12 +33,12 @@ export async function getStaticPaths() {
     .filter(post => (published(post) || archived(post)) && post.id !== 'recompute-case-study')
     .map(post => ({
       params: { id: post.id },
-      props: { post, isArchived: archived(post) },
+      props: { post, isArchived: archived(post), allPosts },
     }))
 }
 
-interface Props { post: CollectionEntry<'posts'>; isArchived: boolean }
-const { post, isArchived } = Astro.props
+interface Props { post: CollectionEntry<'posts'>; isArchived: boolean; allPosts: CollectionEntry<'posts'>[] }
+const { post, isArchived, allPosts } = Astro.props
 const rendered = isArchived ? null : await render(post)
 const Content = rendered?.Content
 const headings = rendered?.headings ?? []
@@ -27,6 +48,15 @@ const ogFile = `/og/writing/${post.id}.jpg`
 const image = !isArchived && fs.existsSync(`public${ogFile}`) ? new URL(ogFile, origin).href : undefined
 const lang = postLang(post)
 const description = post.data.description || excerptOf(post.body) || post.data.title
+const related: RelatedItem[] = isArchived
+  ? []
+  : relatedPosts(post, allPosts, 2).map(p => ({
+      href: postLink(p),
+      title: postDisplayTitle(p),
+      date: dateOnly(p.data.date),
+      description: postDisplayDescription(p),
+      lang: postLang(p),
+    }))
 ---
 {isArchived ? (
   <BaseLayout
@@ -52,6 +82,7 @@ const description = post.data.description || excerptOf(post.body) || post.data.t
     englishTitle={post.data.title_en}
     description={description}
     englishDescription={post.data.description_en}
+    englishSummaryPoints={ENGLISH_KEY_POINTS[post.id] ?? []}
     date={post.data.date}
     minutes={readingMinutes(post.body)}
     wordCount={wordCountOf(post.body)}
@@ -61,6 +92,7 @@ const description = post.data.description || excerptOf(post.body) || post.data.t
     image={image}
     headings={headings}
     markdownUrl={`/writing/${post.id}.md`}
+    related={related}
   >
     {Content && <Content />}
   </PostLayout>

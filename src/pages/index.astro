@@ -4,8 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
 import life from '../data/life.json'
-import { published, newestFirst, formatDate, dateOnly, postLink, postLang, postDisplayTitle } from '../lib/posts'
-const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
+import { published, rssOrder, formatDate, dateOnly, postLink, postLang, postDisplayTitle } from '../lib/posts'
+const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
 const pct = (x: number) => Math.round(x * 100)

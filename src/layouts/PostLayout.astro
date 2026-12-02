@@ -3,11 +3,20 @@ import BaseLayout from './BaseLayout.astro'
 import { dateOnly, formatDate } from '../lib/posts'
 import { siteOrigin } from '../lib/site'
 
+export interface RelatedItem {
+  href: string
+  title: string
+  date: string
+  description: string
+  lang: 'en' | 'zh'
+}
+
 interface Props {
   title: string
   englishTitle?: string
   description?: string
   englishDescription?: string
+  englishSummaryPoints?: string[]
   date: Date
   minutes: number
   wordCount?: number
@@ -20,6 +29,7 @@ interface Props {
   image?: string
   noindex?: boolean
   markdownUrl?: string
+  related?: RelatedItem[]
 }
 
 const {
@@ -27,6 +37,7 @@ const {
   englishTitle,
   description = title,
   englishDescription,
+  englishSummaryPoints = [],
   date,
   minutes,
   wordCount,
@@ -39,6 +50,7 @@ const {
   image,
   noindex = false,
   markdownUrl,
+  related = [],
 } = Astro.props
 
 const toc = headings.filter(h => h.depth >= 1 && h.depth <= 3)
@@ -94,25 +106,75 @@ const structuredData = !noindex
         <span>{minutes} min read</span>
         {isZh && <span class="lang-badge" lang="zh-CN">中文</span>}
         {tags.slice(0, 3).map(tag => <span>{tag}</span>)}
+        {!noindex && markdownUrl && (
+          <span class="article-meta-actions">
+            <a class="meta-action" href={markdownUrl}>View .md</a>
+            <button type="button" class="meta-action copy-md" data-md-url={markdownUrl}>Copy Markdown</button>
+          </span>
+        )}
       </div>
       <h1 data-pagefind-meta="title" lang={isZh ? 'zh-CN' : undefined}>{title}</h1>
       {englishTitle && <p class="article-en-title" lang="en">{englishTitle}</p>}
       {description !== title && <p class="article-deck" lang={isZh ? 'zh-CN' : undefined}>{description}</p>}
       {isZh && (
-        <p class="lang-notice" data-pagefind-ignore lang="en">
-          {englishDescription
-            ? <><strong>Written in Chinese.</strong> {englishDescription}</>
-            : <><strong>Written in Chinese.</strong> Original note from {postYear}, kept as originally written.</>}
-        </p>
+        <div class="lang-notice" data-pagefind-ignore lang="en">
+          <p>
+            {englishDescription
+              ? <><strong>Written in Chinese.</strong> {englishDescription}</>
+              : <><strong>Written in Chinese.</strong> Original note from {postYear}, kept as originally written.</>}
+          </p>
+          {englishSummaryPoints.length > 0 && (
+            <ul class="lang-points">
+              {englishSummaryPoints.map(point => <li>{point}</li>)}
+            </ul>
+          )}
+        </div>
       )}
     </header>
     <slot name="exhibit" />
     <div class:list={['article-grid', { 'has-toc': toc.length >= 3 }]}>
-      {toc.length >= 3 && <aside class="article-toc" data-pagefind-ignore><details open><summary lang={isZh ? 'en' : undefined}>Contents</summary><nav aria-label="Table of contents" lang={isZh ? 'zh-CN' : undefined}>{toc.map(h => <a class:list={[{ 'toc-child': h.depth > tocRoot }]} href={`#${h.slug}`}>{h.text}</a>)}</nav></details></aside>}
+      {toc.length >= 3 && (
+        <aside class="article-toc" data-pagefind-ignore>
+          <details open id="article-toc-details">
+            <summary lang={isZh ? 'en' : undefined}>Contents</summary>
+            <nav aria-label="Table of contents" lang={isZh ? 'zh-CN' : undefined}>{toc.map(h => <a class:list={[{ 'toc-child': h.depth > tocRoot }]} href={`#${h.slug}`}>{h.text}</a>)}</nav>
+          </details>
+          <script is:inline>
+            if (window.matchMedia('(max-width: 850px)').matches) {
+              const d = document.getElementById('article-toc-details')
+              if (d) d.removeAttribute('open')
+            }
+          </script>
+        </aside>
+      )}
       <div class="prose" lang={isZh ? 'zh-CN' : undefined}><slot /></div>
     </div>
     {note && <p class="article-note" data-pagefind-ignore lang="en">{note}</p>}
-    <footer class="article-footer" data-pagefind-ignore lang={isZh ? 'en' : undefined}><a href={back.href}>← {back.footer ?? back.label}</a><a href="mailto:bshengtao@gmail.com">Spot an issue? Send an email ↗</a></footer>
+    {!noindex && related.length > 0 && (
+      <section class="continue-reading" aria-labelledby="continue-title" data-pagefind-ignore lang="en">
+        <h2 id="continue-title">Continue reading</h2>
+        <div class="continue-grid">
+          {related.map(item => (
+            <a class="continue-card" href={item.href}>
+              <time datetime={item.date}>{item.date}</time>
+              <h3 lang={item.lang === 'zh' ? 'zh-CN' : undefined}>
+                {item.title}
+                {item.lang === 'zh' && <span class="lang-badge">中文</span>}
+              </h3>
+              <p>{item.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <footer class="article-footer" data-pagefind-ignore lang={isZh ? 'en' : undefined}>
+      <a href={back.href}>← {back.footer ?? back.label}</a>
+      <span class="article-footer-links">
+        <a href="https://x.com/heggriabu">Follow on X ↗</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="mailto:bshengtao@gmail.com">Spot an issue? Email ↗</a>
+      </span>
+    </footer>
   </article>
   <script>
     document.querySelectorAll<HTMLElement>('.prose pre').forEach(pre => {
@@ -131,6 +193,24 @@ const structuredData = !noindex
         setTimeout(() => { button.textContent = 'Copy' }, 2000)
       })
       pre.append(button)
+    })
+
+    const copyMdBtn = document.querySelector<HTMLButtonElement>('.copy-md')
+    copyMdBtn?.addEventListener('click', async () => {
+      const url = copyMdBtn.dataset.mdUrl
+      if (!url) return
+      const orig = copyMdBtn.textContent || 'Copy Markdown'
+      try {
+        const res = await fetch(url)
+        if (!res.ok) throw new Error('fetch failed')
+        const md = await res.text()
+        await navigator.clipboard.writeText(md)
+        copyMdBtn.textContent = 'Copied .md'
+      } catch {
+        window.open(url, '_blank', 'noopener')
+        copyMdBtn.textContent = 'Opened .md'
+      }
+      setTimeout(() => { copyMdBtn.textContent = orig }, 2000)
     })
   </script>
 </BaseLayout>

@@ -1,18 +1,18 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { published, newestFirst, yearOf, formatDate, dateOnly, readingMinutes, postLink, postLang, postDisplayTitle } from '../../lib/posts'
-const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
+import { published, rssOrder, yearOf, formatDate, dateOnly, readingMinutes, postLink, postLang, postDisplayTitle } from '../../lib/posts'
+const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const years = [...new Set(posts.map(yearOf))]
 ---
 <BaseLayout title="Writing · Heggria" description="Notes on working with AI coding agents, developer tools, and earlier frontend engineering.">
   <div class="page-width writing-page">
     <header class="page-heading"><p class="eyebrow">Writing · Since 2022</p><h1>Notes &amp; <em>essays.</em></h1><p>Writing since 2022. Recent posts cover working with AI coding agents and engineering boundaries; earlier frontend notes are kept intact in their original Chinese without rewrites.</p></header>
-    <a class="writing-featured" href="/writing/recompute-case-study/">
-      <span class="eyebrow">Featured case study<br>2026.10</span>
+    <a class="writing-featured" href="/writing/cross-vendor-blind-code-review/">
+      <span class="eyebrow">Featured essay<br>2026.12</span>
       <div>
-        <h2>Change one input: which steps need to rerun? <span class="lang-badge">中文</span> <span aria-hidden="true">↗</span></h2>
-        <p>An interactive five-step walkthrough of taskflow's dependency propagation, early cutoff, and conservative caching boundaries.</p>
+        <h2>58% first-pass rejections, 83% real bugs: cross-vendor blind code review in practice <span aria-hidden="true">↗</span></h2>
+        <p>Why I strip the author's explanation before sending an agent's diff to a model from a different vendor, and what 257 real reviews showed.</p>
       </div>
     </a>
     <div class="archive-tools">
