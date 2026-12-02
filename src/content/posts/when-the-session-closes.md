@@ -4,6 +4,7 @@ date: 2026-05-18T00:00:00.000+08:00
 description: "模型切换和会话命名方便交互，但要继续一项工作，仍得从聊天记录里整理修改理由。"
 lang: zh
 tags: [agent, 工程判断, taskflow]
+draft: true
 ---
 
 那年春天，我试过几种 coding agent 界面，[jcode](https://github.com/heggria/jcode) 是其中一个。它支持切换模型提供方、修改会话名，也把路由遥测放进选择器。

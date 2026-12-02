@@ -4,6 +4,7 @@ date: 2026-08-03T00:00:00.000+08:00
 description: "CharterArc 接入 taskflow 时，检查了 schema 字段、拒绝策略和声明式路由，也处理了发版问题。"
 lang: zh
 tags: [taskflow, CharterArc, 契约]
+draft: true
 ---
 
 CharterArc 是 [taskflow](https://github.com/heggria/taskflow) 里实验性的项目维护层，用声明式配置选择流程，治理变更采用 fail-closed 策略，没有单独的开源仓。八月三号的记录写着「第三个消费者激活」。

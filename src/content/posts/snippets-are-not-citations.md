@@ -4,6 +4,7 @@ date: 2026-04-24T00:00:00.000+08:00
 description: "web-surfing-cli 的 verify 抓取正文并记录 sha256 与 fetched_at，避免把搜索结果当成已读来源。"
 lang: zh
 tags: [检索, 证据, cli]
+draft: true
 ---
 
 四月二十四号，[web-surfing-cli](https://github.com/heggria/web-surfing-cli) 做了 TypeScript 实现、缓存、交叉验证和 MCP，命令叫 `wsc`。文档检索用 Context7，发现用 Exa，网页用 Tavily，正文抓取用 Firecrawl，DuckDuckGo 作为兜底。

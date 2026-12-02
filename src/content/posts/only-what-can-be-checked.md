@@ -4,6 +4,7 @@ date: 2026-08-15T00:00:00.000+08:00
 description: "把 taskflow 作为主要公开维护的项目，Home Compass 和 SelfField 保留各自的用途。"
 lang: zh
 tags: [taskflow, 公开, 取舍]
+draft: true
 ---
 
 到八月，我想把主要的公开维护精力放在 [taskflow](https://github.com/heggria/taskflow) 上。此前做过一些本机工具和运行时实验，有的已经归档，有的仍留在私有目录里。

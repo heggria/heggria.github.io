@@ -4,6 +4,7 @@ date: 2026-04-03T00:00:00.000+08:00
 description: "Switchboard 提供兼容 OpenAI 的请求入口，把模型别名和 key 允许列表从安装脚本中拆出来。"
 lang: zh
 tags: [路由, 工具]
+draft: true
 ---
 
 四月三号，我把本机的模型路由配置拆成了一个小服务，叫 Switchboard。它提供兼容 OpenAI 的 `/v1/chat/completions`，把别名映射到具体模型，再按 key 设置允许列表。

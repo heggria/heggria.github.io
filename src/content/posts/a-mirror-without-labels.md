@@ -4,6 +4,7 @@ date: 2026-05-31T00:00:00.000+08:00
 description: "记录经历和上下文，而不是只给出人格类型。SBTI Lab 在七月改名为 SelfField。"
 lang: zh
 tags: [SelfField, 证据]
+draft: true
 ---
 
 SelfField 最初叫 SBTI Lab。我想用它记录经历、矛盾和上下文，看看自己对同一件事的说法有没有变化。一次测评给出的类型，很难容纳这些变化。

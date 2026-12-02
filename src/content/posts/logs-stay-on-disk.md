@@ -4,6 +4,7 @@ date: 2026-03-17T00:00:00.000+08:00
 description: "Agent Usage Atlas 读取 Codex、Claude 和 Cursor 日志，生成可离线打开的 HTML 用量报告。"
 lang: zh
 tags: [atlas, 用量, 工具]
+draft: true
 ---
 
 三月十七号，agent-usage-atlas 从空仓做到了可以 `pip install`，并把 formula 推到 homebrew-tap。当天也做了 GitHub Pages 落地页、中文 README，以及 pytest、ruff、mypy 检查。

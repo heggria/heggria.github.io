@@ -4,6 +4,7 @@ date: 2026-07-20T00:00:00.000+08:00
 description: "taskflow 0.2.4 支持可插拔 verifier，在不调用模型的情况下静态检查部分 script 问题。"
 lang: zh
 tags: [taskflow, verifier, 成本]
+draft: true
 ---
 
 [taskflow](https://github.com/heggria/taskflow) 0.2.4 加强了可插拔 verifier。`script` 阶段的命令可以先做静态检查，不必调用模型。

@@ -4,6 +4,7 @@ date: 2026-07-03T00:00:00.000+08:00
 description: "0.1.5 加入 scoring gate、reflexion 循环和副作用分类，区分读取与对外修改的默认处理。"
 lang: zh
 tags: [taskflow, 门禁, 副作用]
+draft: true
 ---
 
 0.1.5 给 [taskflow](https://github.com/heggria/taskflow) 加了 scoring gate、reflexion 循环和副作用分类。流程按规则评分，分数不足时再执行一轮；读取文件和修改外部状态采用不同的默认处理。

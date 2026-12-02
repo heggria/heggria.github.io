@@ -4,6 +4,7 @@ date: 2026-04-11T00:00:00.000+08:00
 description: "SBTI Lab 上线第二天，handleAnswer 使用过期的 Zustand 闭包，答完题仍显示空白结果页。"
 lang: zh
 tags: [SelfField, 踩坑]
+draft: true
 ---
 
 四月十号，SBTI Lab 第一版上了 GitHub Pages，包含测评流程、CI、SEO 和分包。第二天就修了一处结果页空白的问题。

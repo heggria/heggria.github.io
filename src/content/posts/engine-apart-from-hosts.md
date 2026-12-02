@@ -4,6 +4,7 @@ date: 2026-06-29T00:00:00.000+08:00
 description: "六月底拆成 monorepo，taskflow-core 不再依赖宿主 SDK，Pi 和 Codex 各自提供 runner。"
 lang: zh
 tags: [taskflow, 多宿主, 架构]
+draft: true
 ---
 
 六月底，[taskflow](https://github.com/heggria/taskflow) 拆成 monorepo。`taskflow-core` 不再依赖宿主 SDK，Pi 和 Codex 各自提供 runner，项目也从 pi-taskflow 改名。

@@ -4,6 +4,7 @@ date: 2026-06-04T00:00:00.000+08:00
 description: "六月四号的 pi-taskflow 只支持 Pi，当天修了进度显示，并加入可以暂停流程的 gate。"
 lang: zh
 tags: [taskflow, Pi, 编排]
+draft: true
 ---
 
 [taskflow](https://github.com/heggria/taskflow) 六月四号的第一版叫 pi-taskflow，只支持 Pi。我想先在已经使用的 agent 里，把多步工作写成可执行的流程。那时还没有多宿主支持、文档站和 TypeScript DSL。

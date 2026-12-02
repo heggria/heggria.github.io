@@ -4,6 +4,7 @@ date: 2026-07-06T00:00:00.000+08:00
 description: "七月六号修了包管理、CI 和移动端布局，也接入了 Claude Code 与 OpenCode。"
 lang: zh
 tags: [taskflow, 文档, 踩坑]
+draft: true
 ---
 
 七月六号，文档站从 npm 迁到 pnpm。当天记录了 CI 的 `Exit handler never called`、postinstall 与 `npm ci` 的冲突，还有移动端横向溢出、hero 代码窗遮住按钮的问题。favicon、sitemap 和 hreflang 也在这一天补上。

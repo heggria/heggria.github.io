@@ -4,6 +4,7 @@ date: 2026-08-10T00:00:00.000+08:00
 description: "taskflow #119 要求 Pi 审批显式确认，并把本次选择带进执行。"
 lang: zh
 tags: [taskflow, 审批, 边界]
+draft: true
 ---
 
 [#119](https://github.com/heggria/taskflow/pull/119) 改的是 Pi 上的审批：这次执行需要用户显式确认，不能把默认选项或上次的选择当作同意。
