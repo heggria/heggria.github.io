@@ -1,7 +1,9 @@
 ---
 title: "未来 AI 竞争，什么东西最值钱？"
+title_en: "Where value settles in AI infrastructure and workflows"
 date: 2026-10-10T14:37:26+08:00
 description: "从数据中心的成本结构说起，聊聊算力、模型和应用之间，钱最后会流到谁手里。"
+description_en: "Starting from data-center cost structure to trace how value flows across compute, models, verification feedback, and workflows."
 lang: zh
 tags: [AI, 商业, 工程]
 ---

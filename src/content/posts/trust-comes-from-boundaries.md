@@ -1,7 +1,9 @@
 ---
 title: "审批别只问「是否继续」"
+title_en: 'Approvals should say more than "continue?"'
 date: 2026-07-15T00:00:00.000+08:00
 description: "读文件、改文件、发布上线，后果完全不一样。确认之前说清楚要做什么，做完留下记录。"
+description_en: "Reading files, editing code, and shipping to production carry different risks. Separate their permissions, explain the impact, and keep receipts."
 lang: zh
 tags: [信任, 边界]
 ---

@@ -1,21 +1,64 @@
 ---
 import fs from 'node:fs'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
 import PostLayout from '../../layouts/PostLayout.astro'
 import FlowLab from '../../components/FlowLab.astro'
-import { published, readingMinutes } from '../../lib/posts'
+import { published, archived, readingMinutes, postLang } from '../../lib/posts'
+
 export async function getStaticPaths() {
-  const posts = (await getCollection('posts')).filter(published)
-  return posts.map(post=>({params:{id:post.id},props:{post}}))
+  const allPosts = await getCollection('posts')
+  return allPosts
+    .filter(post => published(post) || archived(post))
+    .map(post => ({
+      params: { id: post.id },
+      props: { post, isArchived: archived(post) },
+    }))
 }
-interface Props { post: CollectionEntry<'posts'> }
-const { post }=Astro.props
-const { Content, headings }=await render(post)
-const canonical=new URL(`/writing/${post.id}/`,Astro.site).href
+
+interface Props { post: CollectionEntry<'posts'>; isArchived: boolean }
+const { post, isArchived } = Astro.props
+const rendered = isArchived ? null : await render(post)
+const Content = rendered?.Content
+const headings = rendered?.headings ?? []
+const canonical = new URL(`/writing/${post.id}/`, Astro.site).href
 const ogFile = `/og/writing/${post.id}.jpg`
-const image = fs.existsSync(`public${ogFile}`) ? new URL(ogFile, Astro.site).href : undefined
+const image = !isArchived && fs.existsSync(`public${ogFile}`) ? new URL(ogFile, Astro.site).href : undefined
+const lang = postLang(post)
 ---
-<PostLayout title={post.data.title} description={post.data.description} date={post.data.date} minutes={readingMinutes(post.body)} tags={post.data.tags} canonical={canonical} image={image} headings={headings}>
-  {post.id === 'recompute-case-study' && <div slot="exhibit" class="article-experiment"><FlowLab id="article-flow" /></div>}
-  <Content />
-</PostLayout>
+{isArchived ? (
+  <BaseLayout
+    title="Archived note · Heggria"
+    description="This note is no longer public. Browse current writing instead."
+    canonical={new URL('/writing/', Astro.site).href}
+    noindex={true}
+    redirectTo="/writing/"
+  >
+    <div class="page-width not-found archived-stub" data-pagefind-ignore>
+      <p class="eyebrow">Archived note</p>
+      <h1>This note is <em>no longer public.</em></h1>
+      <p>I archived a batch of older drafts and personal notes while tidying up the site. Redirecting to current writing in a few seconds, or use the links below.</p>
+      <div class="archived-actions">
+        <a class="button-primary" href="/writing/">Browse all writing <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="/">Back home ↗</a>
+      </div>
+    </div>
+  </BaseLayout>
+) : (
+  <PostLayout
+    title={post.data.title}
+    englishTitle={post.data.title_en}
+    description={post.data.description}
+    englishDescription={post.data.description_en}
+    date={post.data.date}
+    minutes={readingMinutes(post.body)}
+    lang={lang}
+    tags={post.data.tags}
+    canonical={canonical}
+    image={image}
+    headings={headings}
+  >
+    {post.id === 'recompute-case-study' && <div slot="exhibit" class="article-experiment"><FlowLab id="article-flow" /></div>}
+    {Content && <Content />}
+  </PostLayout>
+)}

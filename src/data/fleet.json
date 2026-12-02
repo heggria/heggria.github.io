@@ -1,94 +1,39 @@
 {
-  "generated_at": "2026-12-02T14:38+08:00",
+  "schema_version": 2,
+  "updated_date": "2026-12-02",
   "since": "2026-11-16",
+  "scope": "personal-repos-only",
   "gate": {
     "reviews": 256,
     "first_round_blocked": 0.578,
     "findings_raised": 214,
     "findings_real": 0.827,
-    "train_checks": 55,
-    "train_check_pass": 0.891,
+    "batch_checks": 55,
+    "batch_check_pass": 0.891,
     "units_landed": 83,
     "agent_minutes_per_unit": 19
   },
-  "delegate": {
-    "runs": 346,
-    "codex": 281,
+  "dispatches": {
+    "runs": 175,
+    "codex": 110,
     "claude": 65
   },
-  "sessions_14d": 669,
-  "departures": [
-    {
-      "train": "1201-21-2",
-      "units": 3,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "14:23",
-      "date": "12-02"
-    },
-    {
-      "train": "1201-20-3",
-      "units": 5,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "13:51",
-      "date": "12-02"
-    },
-    {
-      "train": "1201-19",
-      "units": 3,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "12:17",
-      "date": "12-02"
-    },
-    {
-      "train": "1201-18",
-      "units": 1,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "11:13",
-      "date": "12-02"
-    },
-    {
-      "train": "1201-06",
-      "units": 6,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "23:53",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-05",
-      "units": 4,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "23:43",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-04",
-      "units": 1,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "23:23",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-03",
-      "units": 1,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "23:13",
-      "date": "12-01"
-    },
-    {
-      "train": "1201-02-2",
-      "units": 2,
-      "status": "LANDED",
-      "gate": "PASS",
-      "time": "23:01",
-      "date": "12-01"
-    }
+  "sessions_14d": {
+    "total": 101,
+    "agent_spawned": 70
+  },
+  "daily_summary": [
+    { "date": "2026-12-02", "batches": 4, "units": 12, "checks_passed": 5, "checks_total": 6 },
+    { "date": "2026-12-01", "batches": 14, "units": 45, "checks_passed": 18, "checks_total": 19 },
+    { "date": "2026-11-30", "batches": 4, "units": 13, "checks_passed": 13, "checks_total": 17 },
+    { "date": "2026-11-29", "batches": 3, "units": 5, "checks_passed": 5, "checks_total": 5 },
+    { "date": "2026-11-25", "batches": 3, "units": 6, "checks_passed": 4, "checks_total": 4 },
+    { "date": "2026-11-22", "batches": 1, "units": 1, "checks_passed": 1, "checks_total": 1 },
+    { "date": "2026-11-18", "batches": 1, "units": 1, "checks_passed": 2, "checks_total": 2 }
+  ],
+  "weekly_summary": [
+    { "week": "2026-W49", "batches": 22, "units": 70, "checks_passed": 36, "checks_total": 42 },
+    { "week": "2026-W48", "batches": 6, "units": 11, "checks_passed": 9, "checks_total": 9 },
+    { "week": "2026-W47", "batches": 7, "units": 9, "checks_passed": 4, "checks_total": 4 }
   ]
 }

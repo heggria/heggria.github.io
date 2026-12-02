@@ -1,7 +1,9 @@
 ---
 title: "改了一个输入，哪些工作需要重来？"
+title_en: "Change one input: which steps need to rerun?"
 date: 2026-10-02T10:00:00.000+08:00
 description: "用一个五步的小流程，讲 taskflow 怎么判断哪些步骤要重跑、哪些能直接复用，以及它在哪些情况下不敢复用。"
+description_en: "A five-step walkthrough of how taskflow tracks dependencies, cuts off unchanged branches early, and stays conservative when inputs are untracked."
 lang: zh
 tags: [taskflow, 系统设计, 缓存]
 type: case-study

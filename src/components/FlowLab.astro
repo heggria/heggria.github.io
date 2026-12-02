@@ -9,25 +9,25 @@ const selected = nodes[0]!
 <section id={id} class:list={['flow-lab', { compact }]} data-flow-lab data-pagefind-ignore aria-labelledby={`${id}-title`}>
   <header class="lab-header">
     <div>
-      <p class="eyebrow"><span aria-hidden="true">◉</span> 本地教学模型 <span class="separator" aria-hidden="true">/</span> 不调用模型</p>
-      <h2 id={`${id}-title`}>增量重算<span class="title-note" lang="en">Recompute</span></h2>
+      <p class="eyebrow"><span aria-hidden="true">◉</span> Local teaching model <span class="separator" aria-hidden="true">/</span> No model calls</p>
+      <h2 id={`${id}-title`}>Incremental recompute<span class="title-note">Recompute</span></h2>
     </div>
     <span class="lab-index" aria-hidden="true">LAB / 01</span>
   </header>
-  <p class="intro">改一次摘要，看看哪些步骤重做，哪些结果保留。</p>
-  <div class="controls" role="group" aria-label="选择重算情景">
-    <button type="button" class="scenario" data-scenario="changed" aria-pressed="false">摘要改了 <span aria-hidden="true">↗</span></button>
-    <button type="button" class="scenario" data-scenario="unchanged" aria-pressed="false">结果没变 <span aria-hidden="true">↳</span></button>
-    <button type="button" class="reset" data-reset>重置基线 <span aria-hidden="true">↺</span></button>
+  <p class="intro">Change the summary step and see which nodes rerun and which results stay cached.</p>
+  <div class="controls" role="group" aria-label="Choose a recompute scenario">
+    <button type="button" class="scenario" data-scenario="changed" aria-pressed="false">Summary changed <span aria-hidden="true">↗</span></button>
+    <button type="button" class="scenario" data-scenario="unchanged" aria-pressed="false">Output unchanged <span aria-hidden="true">↳</span></button>
+    <button type="button" class="reset" data-reset>Reset baseline <span aria-hidden="true">↺</span></button>
   </div>
-  <div class="readout" aria-label="示例节点状态计数">
-    <span class="readout-label">示例节点 / 5</span>
-    <span>已完成 <b data-total="completed">5</b></span>
-    <span class="count-rerun">重算 <b data-total="rerun">0</b></span>
-    <span>复用 <b data-total="reused">0</b></span>
-    <span class="count-cutoff">截断 <b data-total="cutoff">0</b></span>
+  <div class="readout" aria-label="Node status counts">
+    <span class="readout-label">NODES / 5</span>
+    <span>Completed <b data-total="completed">5</b></span>
+    <span class="count-rerun">Rerun <b data-total="rerun">0</b></span>
+    <span>Reused <b data-total="reused">0</b></span>
+    <span class="count-cutoff">Cutoff <b data-total="cutoff">0</b></span>
   </div>
-  <div class="graph" role="group" aria-label="计算依赖图，选择节点查看原因">
+  <div class="graph" role="group" aria-label="Dependency graph, select a node to inspect">
     <svg class="edges" viewBox="0 0 1000 350" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs><marker id={`${id}-arrow`} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M 0 0 L 7 3.5 L 0 7" /></marker></defs>
       <g marker-end={`url(#${id}-arrow)`}>
@@ -49,12 +49,12 @@ const selected = nodes[0]!
   </div>
   <div id={`${id}-detail`} class="detail" aria-live="polite" aria-atomic="true">
     <p class="scenario-explanation" data-explanation>{baseline.explanation}</p>
-    <div class="detail-heading"><span class="detail-label">选中节点</span><h3 data-detail-title>{selected.number} · {selected.label}</h3><span class="detail-status" data-detail-status>{statusLabels.completed}</span></div>
+    <div class="detail-heading"><span class="detail-label">Selected node</span><h3 data-detail-title>{selected.number} · {selected.label}</h3><span class="detail-status" data-detail-status>{statusLabels.completed}</span></div>
     <p class="detail-reason" data-detail-reason>{baseline.nodes[selected.id].reason}</p>
-    <p class="output"><span>当前输出</span><span data-detail-output>{baseline.nodes[selected.id].output}</span></p>
+    <p class="output"><span>Current output</span><span data-detail-output>{baseline.nodes[selected.id].output}</span></p>
   </div>
-  <footer class="lab-footer"><span>高亮连线：变化传播 · 虚线：提前截断</span><span>点击节点查看原因</span></footer>
-  <noscript><p class="no-script">当前显示已完成的基线。启用 JavaScript 后，可切换重算情景和查看每个节点的原因。</p></noscript>
+  <footer class="lab-footer"><span>Solid highlight: change propagates · Dashed: early cutoff</span><span>Click any node to inspect</span></footer>
+  <noscript><p class="no-script">Showing the completed baseline. Enable JavaScript to switch scenarios and inspect each node.</p></noscript>
 </section>
 
 <script>
@@ -212,11 +212,11 @@ const selected = nodes[0]!
     .node-name { margin: 0; font-size: 16px; }
     .node-status { font-size: 12px; }
     .node::after { display: block; grid-column: 2 / -1; color: var(--muted); font-size: 11px; font-weight: 400; }
-    .node-source::after { content: '起点 · 供摘要与链接分支使用'; }
-    .node-draft::after { content: '依赖 01 读取资料'; }
-    .node-links::after { content: '依赖 01 读取资料 · 独立分支'; }
-    .node-review::after { content: '依赖 02 生成摘要'; }
-    .node-report::after { content: '依赖 04 审查摘要 + 03 检查链接'; }
+    .node-source::after { content: 'Root · feeds draft and link branches'; }
+    .node-draft::after { content: 'Depends on 01 Read source'; }
+    .node-links::after { content: 'Depends on 01 Read source · independent branch'; }
+    .node-review::after { content: 'Depends on 02 Draft summary'; }
+    .node-report::after { content: 'Depends on 04 Review draft + 03 Check links'; }
     .readout-label { flex-basis: 100%; }
     .readout { column-gap: 16px; }
     .lab-index { display: none; }

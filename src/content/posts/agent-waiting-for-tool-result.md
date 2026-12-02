@@ -1,7 +1,9 @@
 ---
 title: "Agent 卡住了，先别急着重启"
+title_en: "When an agent stalls, don't restart it first"
 date: 2026-10-09T00:00:00.000+08:00
 description: "部署时工具结果丢了，Agent 就会一直干等。重启没用，得先弄清它在等哪一次调用。"
+description_en: "If a deploy drops a tool result, the session keeps waiting. Check which call is pending before retrying or risking duplicate side effects."
 lang: zh
 tags: [agent, 工具调用, 工程]
 ---

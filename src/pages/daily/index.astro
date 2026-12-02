@@ -1,14 +1,40 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { dailyPublished, dailyNewestFirst, formatDate } from '../../lib/posts'
+import { dailyPublished, dailyNewestFirst, formatDate, dailyLang } from '../../lib/posts'
 const issues = (await getCollection('daily')).filter(dailyPublished).sort(dailyNewestFirst)
 ---
-<BaseLayout title="AI 动向 — Heggria" description="每天傍晚整理一次当天值得看的 AI 消息，我看过再发。">
+<BaseLayout title="AI Daily · Heggria" description="A daily radar of notable AI engineering updates with primary source links, drafted by AI and reviewed before publishing.">
   <div class="page-width writing-page">
-    <header class="page-heading"><p class="eyebrow">AI 动向 · 每天傍晚</p><h1>每天的 <em>AI 动向。</em></h1><p>每天 6 点，AI 帮我把当天值得看的消息整理成几条，附上原始链接。我读过、觉得没问题才会发出来。<a class="text-link" href="/daily/rss.xml">RSS 订阅</a></p></header>
+    <header class="page-heading"><p class="eyebrow">AI Daily · Technical radar</p><h1>Daily <em>AI notes.</em></h1><p>Each evening, an automated pipeline pulls notable AI engineering news with primary source links. I review the digest before it goes out, or let lint-clean drafts publish the next morning. <a class="text-link" href="/daily/rss.xml">RSS feed</a></p></header>
     {issues.length === 0
-      ? <p class="empty-state">第一期还在路上。</p>
-      : <div class="archive-list"><section class="archive-year"><h2>最近</h2><div>{issues.map(d => <a class="archive-row daily-row" href={`/daily/${d.id}/`}><time datetime={d.data.date.toISOString()}>{formatDate(d.data.date, true)}</time><span><span class="archive-title">{d.data.title}</span><small class="daily-desc">{d.data.description}</small></span><span aria-hidden="true">↗</span></a>)}</div></section></div>}
+      ? <p class="empty-state">The first issue is on its way.</p>
+      : (
+        <div class="archive-list">
+          <section class="archive-year">
+            <h2>Recent</h2>
+            <div>
+              {issues.map(d => {
+                const lang = dailyLang(d)
+                const title = d.data.title_en || d.data.title
+                const desc = d.data.description_en || d.data.description
+                return (
+                  <a class="archive-row daily-row" href={`/daily/${d.id}/`}>
+                    <time datetime={d.data.date.toISOString()}>{formatDate(d.data.date, true)}</time>
+                    <span>
+                      <span class="archive-title" lang={!d.data.title_en && lang === 'zh' ? 'zh-CN' : undefined}>
+                        {title}
+                        {lang === 'zh' && <span class="lang-badge">中文</span>}
+                      </span>
+                      <small class="daily-desc" lang={!d.data.description_en && lang === 'zh' ? 'zh-CN' : undefined}>{desc}</small>
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )
+              })}
+            </div>
+          </section>
+        </div>
+      )}
   </div>
 </BaseLayout>

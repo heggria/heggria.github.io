@@ -1,7 +1,9 @@
 ---
 title: "让 agent 排查服务器，先给它一条只读的路"
+title_en: "Give your agent a read-only path before server access"
 date: 2026-12-02T13:40:36+08:00
 description: "给 agent 开一个白名单只读诊断通道，日常排障不用人点登录"
+description_en: "Splitting daily read-only server diagnostics from short-lived certificate logins so agents never stall waiting for approval or touch shell arguments."
 lang: zh
 tags: [AI 编程, 运维, 安全]
 ---

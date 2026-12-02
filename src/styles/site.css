@@ -81,6 +81,14 @@
 .site .archive-row:hover .archive-title { color: var(--hi) }
 .site .archive-row > span:last-child { transition: transform .2s, color .2s }
 .site .archive-row:hover > span:last-child { color: var(--hi); transform: translate(2px, -2px) }
+.site .lang-badge { display: inline-block; font: 500 11px/1.2 'DM Sans', 'PingFang SC', sans-serif; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); vertical-align: middle; margin-left: 8px }
+.site .article-meta .lang-badge { margin-left: 0; color: var(--hi); border-color: color-mix(in srgb, var(--hi) 35%, var(--line)) }
+.site .archive-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px }
+.site .article-en-title { font: 500 19px/1.5 var(--display); color: var(--muted); margin: -8px 0 14px }
+.site .lang-notice { margin-top: 20px; padding: 14px 18px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); font-size: 14px; line-height: 1.75; color: var(--muted) }
+.site .lang-notice strong { color: var(--text); font-weight: 500 }
+.site .archived-stub { max-width: 680px }
+.site .archived-stub .archived-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 30px }
 
 /* AI daily */
 .site .daily-row { grid-template-columns: 60px 1fr 15px }
