@@ -4,8 +4,8 @@
   "since": "2026-11-16",
   "scope": "personal-repos-only",
   "gate": {
-    "reviews": 256,
-    "first_round_blocked": 0.578,
+    "reviews": 257,
+    "first_round_blocked": 0.576,
     "findings_raised": 214,
     "findings_real": 0.827,
     "batch_checks": 55,
@@ -14,26 +14,86 @@
     "agent_minutes_per_unit": 19
   },
   "dispatches": {
-    "runs": 175,
+    "runs": 171,
     "codex": 110,
-    "claude": 65
+    "claude": 61
   },
   "sessions_14d": {
-    "total": 101,
-    "agent_spawned": 70
+    "total": 98,
+    "agent_spawned": 69
   },
   "daily_summary": [
-    { "date": "2026-12-02", "batches": 4, "units": 12, "checks_passed": 5, "checks_total": 6 },
-    { "date": "2026-12-01", "batches": 14, "units": 45, "checks_passed": 18, "checks_total": 19 },
-    { "date": "2026-11-30", "batches": 4, "units": 13, "checks_passed": 13, "checks_total": 17 },
-    { "date": "2026-11-29", "batches": 3, "units": 5, "checks_passed": 5, "checks_total": 5 },
-    { "date": "2026-11-25", "batches": 3, "units": 6, "checks_passed": 4, "checks_total": 4 },
-    { "date": "2026-11-22", "batches": 1, "units": 1, "checks_passed": 1, "checks_total": 1 },
-    { "date": "2026-11-18", "batches": 1, "units": 1, "checks_passed": 2, "checks_total": 2 }
+    {
+      "date": "2026-12-02",
+      "batches": 5,
+      "units": 13,
+      "checks_passed": 5,
+      "checks_total": 6
+    },
+    {
+      "date": "2026-12-01",
+      "batches": 14,
+      "units": 45,
+      "checks_passed": 18,
+      "checks_total": 19
+    },
+    {
+      "date": "2026-11-30",
+      "batches": 4,
+      "units": 13,
+      "checks_passed": 13,
+      "checks_total": 17
+    },
+    {
+      "date": "2026-11-29",
+      "batches": 3,
+      "units": 5,
+      "checks_passed": 5,
+      "checks_total": 5
+    },
+    {
+      "date": "2026-11-25",
+      "batches": 3,
+      "units": 6,
+      "checks_passed": 4,
+      "checks_total": 4
+    },
+    {
+      "date": "2026-11-22",
+      "batches": 1,
+      "units": 1,
+      "checks_passed": 1,
+      "checks_total": 1
+    },
+    {
+      "date": "2026-11-18",
+      "batches": 1,
+      "units": 1,
+      "checks_passed": 2,
+      "checks_total": 2
+    }
   ],
   "weekly_summary": [
-    { "week": "2026-W49", "batches": 22, "units": 70, "checks_passed": 36, "checks_total": 42 },
-    { "week": "2026-W48", "batches": 6, "units": 11, "checks_passed": 9, "checks_total": 9 },
-    { "week": "2026-W47", "batches": 7, "units": 9, "checks_passed": 4, "checks_total": 4 }
+    {
+      "week": "2026-W49",
+      "batches": 23,
+      "units": 71,
+      "checks_passed": 36,
+      "checks_total": 42
+    },
+    {
+      "week": "2026-W48",
+      "batches": 6,
+      "units": 11,
+      "checks_passed": 9,
+      "checks_total": 9
+    },
+    {
+      "week": "2026-W47",
+      "batches": 7,
+      "units": 9,
+      "checks_passed": 4,
+      "checks_total": 4
+    }
   ]
 }
