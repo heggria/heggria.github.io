@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { dailyPublished, dailyNewestFirst, formatDate } from '../../lib/posts'
+const issues = (await getCollection('daily')).filter(dailyPublished).sort(dailyNewestFirst)
+---
+<BaseLayout title="AI 动向 — Heggria" description="每天傍晚整理一次当天值得看的 AI 消息，我看过再发。">
+  <div class="page-width writing-page">
+    <header class="page-heading"><p class="eyebrow">AI 动向 · 每天傍晚</p><h1>每天的 <em>AI 动向。</em></h1><p>每天 6 点，AI 帮我把当天值得看的消息整理成几条，附上原始链接。我读过、觉得没问题才会发出来。<a class="text-link" href="/daily/rss.xml">RSS 订阅</a></p></header>
+    {issues.length === 0
+      ? <p class="empty-state">第一期还在路上。</p>
+      : <div class="archive-list"><section class="archive-year"><h2>最近</h2><div>{issues.map(d => <a class="archive-row daily-row" href={`/daily/${d.id}/`}><time datetime={d.data.date.toISOString()}>{formatDate(d.data.date, true)}</time><span><span class="archive-title">{d.data.title}</span><small class="daily-desc">{d.data.description}</small></span><span aria-hidden="true">↗</span></a>)}</div></section></div>}
+  </div>
+</BaseLayout>
