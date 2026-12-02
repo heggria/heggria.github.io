@@ -1,17 +1,17 @@
 ---
 import '../styles/global.css'
-import '../styles/control.css'
+import '../styles/site.css'
 interface Props { title?: string; description?: string; canonical?: string; type?: 'website' | 'article'; image?: string; imageAlt?: string }
-const { title = 'Heggria — 工具、实验与写作', description = 'Heggria 的开源工具、界面实验与技术写作。OpenDesign 核心开发者，在上海，AI-native 工程实践。', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/avatar.jpg', imageAlt = 'Heggria 的头像' } = Astro.props
+const { title = 'Heggria — 和 AI 搭档们一起写代码', description = 'Heggria，OpenDesign 核心开发者，在上海和几位 AI 搭档一起写代码。这里有项目、实验和一路写下的笔记。', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/avatar.jpg', imageAlt = 'Heggria 的头像' } = Astro.props
 const path = Astro.url.pathname
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-shanghai="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#0c0e0b" />
+    <meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#16120f" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />
     <meta property="og:type" content={type} /><meta property="og:title" content={title} />
     <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
@@ -20,9 +20,20 @@ const path = Astro.url.pathname
     <link rel="canonical" href={canonical} /><link rel="icon" href="/avatar.jpg" type="image/jpeg" />
     <link rel="alternate" type="application/rss+xml" title="Heggria 的文章" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // The site follows daylight in Shanghai: paper by day, lamplight at night. A visitor's own pick wins.
+      (() => {
+        const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
+        const shanghai = h >= 7 && h < 19 ? 'light' : 'dark'
+        let pick; try { pick = localStorage.getItem('theme-pick') } catch {}
+        const root = document.documentElement
+        root.dataset.shanghai = shanghai
+        root.dataset.theme = pick === 'light' || pick === 'dark' ? pick : shanghai
+      })()
+    </script>
     <title>{title}</title>
   </head>
-  <body class="control">
+  <body class="site">
     <a class="skip-link" href="#content">跳到正文</a>
     <header class="site-header" data-pagefind-ignore>
       <a class="wordmark" href="/" aria-label="Heggria 首页"><span class="wordmark-symbol" aria-hidden="true">h<span>·</span></span><span class="wordmark-name">HEGGRIA</span></a>
@@ -33,6 +44,7 @@ const path = Astro.url.pathname
         <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>关于</a>
       </nav>
       <div class="header-actions">
+        <button class="icon-button theme-toggle" type="button" aria-label="切换白天或夜晚"><svg class="i-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"/></svg></button>
         <a class="icon-button" href="/search/" aria-label="搜索文章"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
       </div>
     </header>
@@ -42,5 +54,18 @@ const path = Astro.url.pathname
       <div><a href="https://github.com/heggria">GitHub</a><a href="/rss.xml">RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
       <span class="copyright">2022–{new Date().getFullYear()}</span>
     </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle')
+      const root = document.documentElement
+      const label = () => toggle?.setAttribute('aria-label', root.dataset.theme === 'dark' ? '切换到白天' : '切换到夜晚')
+      label()
+      toggle?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        root.dataset.theme = next
+        // picking whatever Shanghai already shows means "follow Shanghai again"
+        try { if (next === root.dataset.shanghai) localStorage.removeItem('theme-pick'); else localStorage.setItem('theme-pick', next) } catch {}
+        label()
+      })
+    </script>
   </body>
 </html>

@@ -2,19 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import repositories from '../data/repositories.json'
 const descriptions: Record<string,string> = {
-  'heggria.github.io':'这个网站。Astro 静态站点，首页数据每小时从 agent 队伍的真实记录生成。',
-  heggria:'GitHub 个人主页，包含工作流 SVG 动画和自动更新的文章、发布记录。',
+  'heggria.github.io':'就是你正在看的这个网站。首页的发车表每小时从真实记录更新一次。',
+  heggria:'我的 GitHub 主页，会自动带上最近的文章和发布。',
 }
 const sites = repositories.filter(r=>!r.archived&&!r.fork&&r.name!=='taskflow')
 ---
 <BaseLayout title="项目与仓库 — Heggria" description="OpenDesign 核心开发者 Heggria 的项目：OpenDesign 与个人开源项目 taskflow。">
   <div class="page-width">
-    <header class="page-heading"><p class="eyebrow">WORK / 在做的事</p><h1>想法落到<em>代码里。</em></h1><p>OpenDesign 是我投入最多的地方，taskflow 是我自己的开源项目。代码由一队 agent 并行写、跨厂商审查，凭证据合进 main。</p></header>
+    <header class="page-heading"><p class="eyebrow">项目</p><h1>想法，慢慢<em>落到代码里。</em></h1><p>大部分时间我在 OpenDesign 写代码；剩下的时间，在打磨自己的开源项目 taskflow。两边的代码，都是我和几位 AI 搭档一起写、互相审过才合进去的。</p></header>
     <div class="ws-grid">
-      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">01 / CORE DEVELOPER</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>开源、本地优先的设计工具，GitHub 11 万+ Star。我是核心开发者之一。</p><small>团队项目 · nexu-io/open-design</small></a>
-      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">02 / 个人开源</span><h2>taskflow <sup>v1.0</sup></h2><p>给 coding agent 的声明式工作流运行时：验证任务图、恢复、回放、增量重算。1.0 带上了 Control Plane 和本地 WebUI。</p><small>设计案例与源码 ↗</small></a>
+      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">核心开发者</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>开源、本地优先的设计工具，GitHub 11 万+ Star。我是核心开发者之一，大部分时间都在这里。</p><small>团队项目 · nexu-io/open-design</small></a>
+      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">我自己的项目</span><h2>taskflow <sup>v1.0</sup></h2><p>让 AI 的多步工作可以检查：每一步依赖什么，中断了能接着做，条件变了也知道哪些要重来。1.0 还带上了控制台和本地网页界面。</p><small>设计案例与源码 ↗</small></a>
     </div>
-    <section class="work-group"><h2>站点与分发</h2>{sites.map(r=><div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name]}</span></div>)}</section>
-    <p class="repo-note">公开仓库目录核对于 2026-12-01，共 {repositories.length} 个。<a href="https://github.com/heggria?tab=repositories">查看 GitHub 上的最新状态 ↗</a></p>
+    <section class="work-group"><h2>这个网站和主页</h2>{sites.map(r=><div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name]}</span></div>)}</section>
+    <p class="repo-note">公开的仓库一共 {repositories.length} 个，2026-12-01 整理过一遍。<a href="https://github.com/heggria?tab=repositories">去 GitHub 看最新的 ↗</a></p>
   </div>
 </BaseLayout>
