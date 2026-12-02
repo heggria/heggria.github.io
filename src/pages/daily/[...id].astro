@@ -1,0 +1,16 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import PostLayout from '../../layouts/PostLayout.astro'
+import { dailyPublished, readingMinutes } from '../../lib/posts'
+export async function getStaticPaths() {
+  const issues = (await getCollection('daily')).filter(dailyPublished)
+  return issues.map(issue => ({ params: { id: issue.id }, props: { issue } }))
+}
+interface Props { issue: CollectionEntry<'daily'> }
+const { issue } = Astro.props
+const { Content } = await render(issue)
+const canonical = new URL(`/daily/${issue.id}/`, Astro.site).href
+---
+<PostLayout title={issue.data.title} description={issue.data.description} date={issue.data.date} minutes={readingMinutes(issue.body)} tags={['AI 动向']} canonical={canonical} back={{ href: '/daily/', label: 'AI 动向', footer: '回到 AI 动向' }} note="这期由 AI 收集和起草，我读过、改过之后发出。每条都附了原始链接，有出入以原文为准。">
+  <Content />
+</PostLayout>

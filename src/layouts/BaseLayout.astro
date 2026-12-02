@@ -4,6 +4,8 @@ import '../styles/site.css'
 interface Props { title?: string; description?: string; canonical?: string; type?: 'website' | 'article'; image?: string; imageAlt?: string }
 const { title = 'Heggria — 和 AI 搭档们一起写代码', description = 'Heggria，OpenDesign 核心开发者，在上海和几位 AI 搭档一起写代码。这里有项目、实验和一路写下的笔记。', canonical = new URL(Astro.url.pathname, Astro.site).href, type = 'website', image = 'https://heggria.github.io/og.png', imageAlt = '我是 Heggria，和 AI 搭档们一起写代码。旁边是首页那张审查与合并的线路图。' } = Astro.props
 const path = Astro.url.pathname
+import { getCollection } from 'astro:content'
+const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.data.date <= new Date())
 ---
 <!doctype html>
 <html lang="zh-CN" data-theme="dark" data-shanghai="dark">
@@ -41,6 +43,7 @@ const path = Astro.url.pathname
         <a href="/work/" aria-current={path.startsWith('/work') ? 'page' : undefined}>项目</a>
         <a href="/lab/" aria-current={path.startsWith('/lab') ? 'page' : undefined}>实验</a>
         <a href="/writing/" aria-current={path.startsWith('/writing') ? 'page' : undefined}>写作</a>
+        {hasDaily && <a href="/daily/" aria-current={path.startsWith('/daily') ? 'page' : undefined}>动向</a>}
         <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>关于</a>
       </nav>
       <div class="header-actions">

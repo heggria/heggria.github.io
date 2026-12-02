@@ -82,6 +82,11 @@
 .site .archive-row > span:last-child { transition: transform .2s, color .2s }
 .site .archive-row:hover > span:last-child { color: var(--hi); transform: translate(2px, -2px) }
 
+/* AI daily */
+.site .daily-row { grid-template-columns: 60px 1fr 15px }
+.site .daily-desc { display: block; margin-top: 4px; font-size: 14px; line-height: 1.7; color: var(--muted) }
+.site .article-note { max-width: 720px; margin: 48px auto 0; padding: 16px 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--muted) }
+
 /* about */
 .site .about-portrait { background: var(--paper); border-color: var(--line); border-radius: 6px; box-shadow: 0 24px 50px -28px rgba(60, 35, 15, .45) }
 .site .about-text a { color: var(--hi) }

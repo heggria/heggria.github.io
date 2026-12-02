@@ -14,3 +14,7 @@ export const yearOf = (post: Post) => Number(new Intl.DateTimeFormat('en', { tim
 export const postLink = (post: Post) => post.data.redirect || `/writing/${post.id}/`
 export const published = (post: Post) => !post.data.draft && post.data.date <= new Date()
 export const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf()
+
+type Daily = CollectionEntry<'daily'>
+export const dailyPublished = (d: Daily) => !d.data.draft && d.data.date <= new Date()
+export const dailyNewestFirst = (a: Daily, b: Daily) => b.data.date.valueOf() - a.data.date.valueOf()
