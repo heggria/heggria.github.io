@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-02T12:37+08:00",
+  "generated_at": "2026-12-02T13:37+08:00",
   "since": "2026-11-16",
   "gate": {
-    "reviews": 249,
-    "first_round_blocked": 0.59,
+    "reviews": 253,
+    "first_round_blocked": 0.585,
     "findings_raised": 214,
-    "findings_real": 0.813,
-    "train_checks": 51,
-    "train_check_pass": 0.902,
+    "findings_real": 0.827,
+    "train_checks": 53,
+    "train_check_pass": 0.887,
     "units_landed": 75,
     "agent_minutes_per_unit": 20
   },
@@ -16,22 +16,22 @@
     "codex": 279,
     "claude": 65
   },
-  "sessions_14d": 696,
+  "sessions_14d": 697,
   "departures": [
+    {
+      "train": "1201-20-3",
+      "units": 5,
+      "status": "DISPATCHED",
+      "gate": "PASS",
+      "time": "13:24",
+      "date": "12-02"
+    },
     {
       "train": "1201-19",
       "units": 3,
       "status": "LANDED",
       "gate": "PASS",
       "time": "12:17",
-      "date": "12-02"
-    },
-    {
-      "train": "1201-20-3",
-      "units": 3,
-      "status": "BOARDING",
-      "gate": "—",
-      "time": "12:11",
       "date": "12-02"
     },
     {
