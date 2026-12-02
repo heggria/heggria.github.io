@@ -6,7 +6,7 @@ export async function GET(context: { site: URL }) {
   const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
   return rss({
     title: 'Heggria 的文章',
-    description: '项目开发和前端技术笔记。',
+    description: '和 AI 搭档们一起写代码，以及一路上想明白的事。',
     site: context.site,
     customData: '<language>zh-CN</language>',
     items: posts.map(post => ({

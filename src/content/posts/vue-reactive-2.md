@@ -92,7 +92,7 @@ export function onScopeDispose(fn: () => void)
 - `activeEffectScope` 是当前活动作用域的引用，创建副作用时用来确定归属。它只有一个当前值，不代表系统只能有一个作用域实例。
 - `scopes` 保存子作用域。子作用域可以按功能分别管理，父作用域停止时也能递归清理它们。
 
-![截屏2024-03-19 15.40.45.png](https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/b1d9c552afc64699a7cef49ff3da4520~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=842&h=424&s=158036&e=png&b=f9f9f9)
+![EffectScope 的属性示意图](/images/vue-reactive-2/screen-1.png)
 
 `detached` 适用于不希望和当前作用域一起结束的副作用。例如跨组件共享的状态，或者组件卸载后仍需存在的工具逻辑。这里的重点是生命周期边界，而不是把所有副作用都放进同一个作用域。
 
@@ -108,7 +108,7 @@ export function onScopeDispose(fn: () => void)
 
 > 💡 在当前激活的 **`EffectScope`** 中安全地执行一个函数 **`fn`**，同时确保函数执行期间，**`this`** 所代表的 **`EffectScope`** 成为当前激活的作用域。
 
-![截屏2024-03-19 15.39.27.png](https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/c6646e03773d4226ac7e1a2233f95202~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=958&h=578&s=242451&e=png&b=fbfafa)
+![EffectScope 生命周期方法示意图](/images/vue-reactive-2/screen-2.png)
 
 - **`on`、`off`**：切换当前活动作用域。这里的 `off` 不要和清理副作用的 `stop` 混为一谈。
 - **`pause`、`resume`**：暂停和恢复作用域中副作用的响应，不等同于永久清理。
@@ -119,7 +119,7 @@ export function onScopeDispose(fn: () => void)
 
 移除时使用 O(1) 的交换方式：弹出父作用域 `scopes` 的最后一个元素；如果它不是当前作用域，就把它放进当前作用域原来的位置。这样不需要遍历查找，也不需要移动后面的整段数组。
 
-![截屏2024-03-19 15.49.20.png](https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/6eadff93a27544c298ac3847e08a363f~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=1138&h=418&s=63517&e=png&b=fdfcfc)
+![作用域从父作用域中移除的示意图](/images/vue-reactive-2/screen-3.png)
 
 - [源码地址](https://github.com/vuejs/core/blob/main/packages/reactivity/src/effectScope.ts#L2)
 - [RFC](https://github.com/vuejs/rfcs/blob/master/active-rfcs/0041-reactivity-effect-scope.md)
