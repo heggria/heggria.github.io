@@ -1,0 +1,129 @@
+/* Site layer: warm paper by day, lamplight by night (theme follows Shanghai time, see BaseLayout). */
+:root, :root[data-theme=light] {
+  --bg: #f7f2e9; --paper: #efe6d7; --text: #2b241e; --muted: #7c6f62; --line: #e2d7c5;
+  --hi: #c4572a; --hi-soft: rgba(196, 87, 42, .1); --on-hi: #fffaf2; --hi2: #b7791f;
+  --accent: var(--hi); --signal: var(--hi); --soft: #f1dfc8; --code: #f1eadf;
+  --v-claude: #d4672f; --v-codex: #b7861b; --v-ag: #2f8aa3; --v-me: #2b241e; --red: #cf3b2b;
+  --board-bg: #241c16; --board-text: #f6ead8; --board-line: #3a2e25; --board-muted: #a8957f;
+  --lab-bg: #fbf7f0; --lab-line: #e2d7c5; --lab-muted: #7c6f62; --lab-text: #2b241e;
+  --display: 'Fraunces', 'Songti SC', 'Noto Serif SC', 'STSong', serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --bg: #16120f; --paper: #201a15; --text: #f2e9dc; --muted: #a69684; --line: #2f2620;
+  --hi: #f2a65a; --hi-soft: rgba(242, 166, 90, .1); --on-hi: #2a1a0d; --hi2: #f6cf7a;
+  --accent: var(--hi); --signal: var(--hi); --soft: #3a2c20; --code: #1c1713;
+  --v-claude: #ffa36b; --v-codex: #f6cf7a; --v-ag: #8fd3e8; --v-me: #fff3e0; --red: #ff6b5a;
+  --board-bg: #0f0c0a; --board-line: #2a221c;
+  --lab-bg: #1c1713; --lab-line: #3a3029; --lab-muted: #a69684; --lab-text: #f2e9dc;
+  color-scheme: dark;
+}
+.site { background: var(--bg); overflow-x: clip; transition: background-color .6s ease, color .6s ease }
+.site ::selection { background: var(--hi); color: var(--on-hi) }
+.site .page-width { overflow-x: hidden; overflow-x: clip }
+
+/* header */
+.site .wordmark-symbol { border-radius: 10px; background: var(--text); color: var(--bg) }
+.site .wordmark-symbol span { color: var(--hi) }
+.site .wordmark-name { font-family: var(--display); font-size: 17px; letter-spacing: .5px; font-weight: 500 }
+.site .site-header nav a[aria-current=page] { color: var(--text) }
+.site .site-header nav a[aria-current=page]:after { height: 2px; border-radius: 2px; background: var(--hi) }
+.theme-toggle .i-sun { display: none }
+[data-theme=dark] .theme-toggle .i-sun { display: block }
+[data-theme=dark] .theme-toggle .i-moon { display: none }
+
+/* page headings: a friendly label, a serif title, warm emphasis */
+.site .page-heading { position: relative; padding: 76px 0 52px; max-width: 980px }
+.site .eyebrow { font: 13px/1.5 'DM Sans', 'PingFang SC', sans-serif; letter-spacing: .4px; color: var(--muted) }
+.site .page-heading > .eyebrow::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; background: var(--hi) }
+.site .page-heading h1 { font: 500 clamp(40px, 5.4vw, 76px)/1.18 var(--display); letter-spacing: -0.02em; margin: 26px 0 26px }
+.site h1 em, .site h2 em { font-style: normal; color: var(--hi) }
+.site .page-heading > p:last-child:not(.eyebrow) { font-size: 17px; line-height: 1.95; color: var(--muted); max-width: 640px }
+.site .accent { color: var(--hi) }
+
+/* links and buttons */
+.site .text-link { text-decoration-color: color-mix(in srgb, var(--hi) 45%, transparent); transition: text-decoration-color .2s, color .2s }
+.site .text-link:hover { color: var(--hi); text-decoration-color: var(--hi) }
+.site a:hover { color: var(--hi) }
+.site .button-primary { background: var(--hi); border-color: var(--hi); color: var(--on-hi); border-radius: 999px; padding-inline: 24px; font-weight: 500 }
+.site .button-primary:hover { background: transparent; color: var(--hi) }
+
+/* panels: soft paper cards with rounded corners */
+.site :is(.writing-featured, .case-facts, .case-next, .ws-card, .work-case-banner) {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 18px; transition: border-color .25s, transform .25s, box-shadow .25s
+}
+.site :is(.writing-featured, .case-next, .ws-card):hover { border-color: color-mix(in srgb, var(--hi) 55%, transparent); transform: translateY(-2px); box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--hi) 45%, transparent); color: inherit }
+
+/* work */
+.ws-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 56px }
+.ws-card { display: flex; flex-direction: column; gap: 14px; padding: 34px 36px 30px; min-height: 300px }
+.ws-card h2 { font: 500 clamp(34px, 3.6vw, 50px)/1.1 var(--display); letter-spacing: -0.02em; margin-top: auto }
+.ws-card h2 span { font-size: .5em; color: var(--muted); vertical-align: .4em }
+.ws-card sup { font: 12px var(--mono); color: var(--hi); vertical-align: .9em; margin-left: 6px }
+.ws-card p { line-height: 1.9; max-width: 34em; text-wrap: pretty }
+.ws-card small { font-size: 12px; color: var(--muted) }
+.site .ws-card.tf { background: var(--hi); border-color: var(--hi); color: var(--on-hi) }
+.site .ws-card.tf :is(p, small, .eyebrow, h2, sup) { color: var(--on-hi) }
+.site .work-group h2 { font-size: 13px; color: var(--muted); font-weight: 400 }
+.site .repo-archive-row a { font-family: var(--display); font-size: 17px }
+
+/* writing archive */
+.site .writing-featured { border-left: 3px solid var(--hi) }
+.site .writing-featured .eyebrow { color: var(--hi) }
+.site .writing-featured h2 { font-family: var(--display) }
+.site .archive-tools input, .site .archive-tools select { background: var(--paper); border-color: var(--line); border-radius: 10px }
+.site .archive-tools input:focus, .site .archive-tools select:focus { border-color: var(--hi); outline: none }
+.site .archive-year h2 { font: 500 30px/1 var(--display); color: var(--hi); padding-top: 16px; letter-spacing: 0 }
+.site .archive-row { transition: background .2s }
+.site .archive-row time { font-family: var(--mono); color: var(--muted) }
+.site .archive-row:hover { background: linear-gradient(90deg, var(--hi-soft), transparent 70%); color: var(--text) }
+.site .archive-row:hover .archive-title { color: var(--hi) }
+.site .archive-row > span:last-child { transition: transform .2s, color .2s }
+.site .archive-row:hover > span:last-child { color: var(--hi); transform: translate(2px, -2px) }
+
+/* about */
+.site .about-portrait { background: var(--paper); border-color: var(--line); border-radius: 6px; box-shadow: 0 24px 50px -28px rgba(60, 35, 15, .45) }
+.site .about-text a { color: var(--hi) }
+.site .about-text h2 { font-family: var(--display); font-weight: 500 }
+.site .contact-list a:hover { color: var(--hi) }
+
+/* project case */
+.site .case-meta span:last-child { color: var(--hi) }
+.site .case-facts dt { font-size: 12px; color: var(--hi) }
+.site .case-layout h2, .site .lab-notes h2, .site .case-next h2 { font-family: var(--display); font-weight: 500 }
+.site .case-next { display: block; padding: 30px; margin-top: 60px }
+.site .case-next .eyebrow { color: var(--hi) }
+.site .case-links { align-items: center }
+.site .case-links .text-link { margin-top: 0 }
+
+/* articles */
+.site .article-header h1 { font: 500 clamp(30px, 3.4vw, 46px)/1.35 var(--display); letter-spacing: -0.01em }
+.site .article-meta time { color: var(--hi) }
+.site .prose :is(h2, h3) { font-family: var(--display); font-weight: 500; color: var(--text) }
+.site .prose a { color: var(--hi); text-decoration-color: color-mix(in srgb, var(--hi) 40%, transparent) }
+.site .prose a:hover { text-decoration-color: var(--hi) }
+.site .prose blockquote { background: var(--paper); border-left-color: var(--hi); border-radius: 0 12px 12px 0 }
+.site .prose :not(pre) > code { background: var(--code); padding: .12em .4em; border-radius: 4px }
+.site .prose pre { background: var(--code) !important; border: 1px solid var(--line); border-radius: 12px }
+.site .prose :is(th, td) { border-color: var(--line) }
+.site .article-toc a:hover { color: var(--hi) }
+
+/* search */
+.site .search-box { background: var(--paper); border-color: var(--line); border-radius: 14px }
+.site .search-box:focus { border-color: var(--hi); outline: none; box-shadow: 0 0 0 4px var(--hi-soft) }
+.site .search-result:hover h2 { color: var(--hi) }
+.site .search-result mark { background: var(--hi-soft); color: var(--text) }
+
+@media (max-width: 850px) {
+  .ws-grid { grid-template-columns: 1fr }
+  .ws-card { min-height: 0 }
+  .ws-card h2 { margin-top: 18px }
+}
+@media (max-width: 560px) {
+  .site .page-heading { padding: 48px 0 36px }
+  .site .page-heading h1 { font-size: clamp(34px, 10vw, 46px); margin: 20px 0 }
+  .site .page-heading > p:last-child:not(.eyebrow) { font-size: 16px }
+  .ws-card { padding: 26px 24px }
+}
+@media (prefers-reduced-motion: reduce) { .site { transition: none } }

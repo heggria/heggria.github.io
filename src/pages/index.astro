@@ -3,192 +3,216 @@ import { getCollection } from 'astro:content'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
+import life from '../data/life.json'
 import { published, newestFirst, formatDate, postLink } from '../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(newestFirst)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
 const pct = (x: number) => Math.round(x * 100)
-const statusText: Record<string, string> = { LANDED: '已合入', DISPATCHED: '已发车', SEALED: '停止上车', BOARDING: '上车中' }
-const snapshot = fleet.generated_at.replace('T', ' ').slice(0, 16)
-const since = fleet.since ? fleet.since.slice(5) : ''
-const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'main']
+const statusText: Record<string, string> = { LANDED: '已合进主干', DISPATCHED: '已发车', SEALED: '准备发车', BOARDING: '正在上车' }
+const gateText: Record<string, string> = { PASS: '通过', FAIL: '打回', '—': '—' }
+const snapshot = fleet.generated_at.replace('T', ' ').slice(5, 16)
+const since = fleet.since ? fleet.since.slice(5).replace('-', ' 月 ') + ' 日' : ''
+const stations = ['一个想法', '拆成小事', 'AI 动手', '互相审查', '留下凭据', '搭车', '合进主干']
+const lifeItems: { title: string; text: string; href?: string }[] = life.items
 ---
-<BaseLayout title="Heggria — 一个人，一队 agent" description="Heggria，OpenDesign 核心开发者。经营一支多厂商 coding agent 队伍：并行写代码，跨厂商审查，凭证据合进 main。">
+<BaseLayout title="Heggria — 和 AI 搭档们一起写代码" description="Heggria，OpenDesign 核心开发者，在上海和几位 AI 搭档一起写代码。这里记着我们一起做事的样子，和一路上想明白的事。">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
-      <div class="cr-meta" aria-hidden="true"><span>CONTROL ROOM</span><span>SHANGHAI · UTC+8</span><span class="cr-clock" data-clock>--:--:--</span></div>
-      <h1 id="cr-title">一个人，<br><em>一队 agent。</em></h1>
-      <p class="cr-lede">我是 Heggria，<a href="https://github.com/nexu-io/open-design">OpenDesign</a> 核心开发者。我不把 AI 当助手：我经营一支多厂商的 agent 队伍，它们并行写代码，由另一家厂商的模型审查，凭证据合进 main。</p>
-      <ul class="cr-crew" aria-label="队伍">
-        <li><i></i><b>Claude Code</b><span>写 · 审</span></li>
-        <li><i></i><b>Codex</b><span>写 · 主审</span></li>
-        <li><i></i><b>Antigravity</b><span>协调 · 写</span></li>
-        <li class="human"><i></i><b>我</b><span>只做它们做不了的判断</span></li>
-      </ul>
+      <p class="cr-greet"><span data-greet>你好</span><span class="sep">·</span>上海现在 <span class="cr-clock" data-clock>--:--</span></p>
+      <h1 id="cr-title">我是 Heggria，<br><em>和 AI 搭档们<br class="br-m">一起写代码。</em></h1>
+      <p class="cr-lede">我在上海，是 <a href="https://github.com/nexu-io/open-design">OpenDesign</a> 的核心开发者之一。每天和几位 AI 搭档一起干活：它们写代码、互相挑错，我负责拿主意，也负责兜底。这里记着我们一起做事的样子，和我一路上想明白的一些事。</p>
+      <div class="cr-crew-wrap">
+        <p class="cr-crew-title">我的搭档们</p>
+        <ul class="cr-crew">
+          <li><i></i><b>Claude Code</b><span>写代码，也帮忙看代码</span></li>
+          <li><i></i><b>Codex</b><span>写得最多，挑错最认真</span></li>
+          <li><i></i><b>Antigravity</b><span>帮大家排排活</span></li>
+          <li class="human"><i></i><b>我</b><span>拿主意，兜底</span></li>
+        </ul>
+      </div>
     </section>
 
     <section class="board" aria-labelledby="board-title">
       <header class="board-head">
-        <h2 id="board-title"><span class="flap-word" data-flap>DEPARTURES</span><small>发车时刻</small></h2>
-        <span class="board-note">快照 {snapshot}</span>
+        <h2 id="board-title"><span class="flap-word" data-flap>DEPARTURES</span><small>最近的发车表</small></h2>
+        <span class="board-note">{snapshot} 更新</span>
       </header>
-      <div class="board-table" role="table" aria-label="最近的班车">
-        <div class="board-row board-cols" role="row"><span role="columnheader">时间</span><span role="columnheader">车次</span><span role="columnheader">单元</span><span role="columnheader">门禁</span><span role="columnheader">状态</span></div>
+      <div class="board-table" role="table" aria-label="最近的发车">
+        <div class="board-row board-cols" role="row"><span role="columnheader">时间</span><span role="columnheader">车次</span><span role="columnheader">几件事</span><span role="columnheader">审查</span><span role="columnheader">状态</span></div>
         {fleet.departures.map((d) => (
           <div class={`board-row s-${d.status.toLowerCase()}`} role="row">
             <span role="cell" class="mono"><span data-flap>{d.time}</span><small>{d.date}</small></span>
             <span role="cell" class="mono" data-flap>{d.train}</span>
             <span role="cell" class="mono" data-flap>{String(d.units).padStart(2, '0')}</span>
-            <span role="cell" class={`mono gate-${d.gate === 'PASS' ? 'pass' : d.gate === 'FAIL' ? 'fail' : 'none'}`} data-flap>{d.gate}</span>
+            <span role="cell" class={`gate gate-${d.gate === 'PASS' ? 'pass' : d.gate === 'FAIL' ? 'fail' : 'none'}`}>{gateText[d.gate] ?? d.gate}</span>
             <span role="cell" class="status"><i></i>{statusText[d.status] ?? d.status}</span>
           </div>
         ))}
       </div>
-      <p class="board-foot">每趟车载着几个并行的单元：每个单元在自己的 worktree 里由 agent 完成，各自过门禁，再一起合进 main。数据来自我自己的班车事件日志，只公开车次和计数。</p>
+      <p class="board-foot">每一趟车装着几件做完的小事。每件事由一位 AI 搭档在自己的分支里做完，再请另一家的模型审过，才一起合进主干。这张表每小时从真实记录更新一次，只公开车次和数量。</p>
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
-      <div class="cr-label"><span>02 / EVIDENCE</span><h2 id="gate-title">凭证据合并，不凭信任</h2><small>统计自 {since}</small></div>
+      <div class="cr-label"><h2 id="gate-title">一些<em>诚实的</em>数字</h2><small>从 {since} 开始记</small></div>
       <div class="gate-grid">
-        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>的首轮提交，被另一家厂商的模型拦了下来</p><small>{g.reviews} 次跨厂商审查</small></div>
-        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>被指出的问题确实是问题，并且被修掉</p><small>{g.findings_raised} 条审查意见</small></div>
-        <div><strong>{pct(g.train_check_pass)}<sup>%</sup></strong><p>的班车整体检查一次通过，main 不被弄红</p><small>{g.train_checks} 次班车检查</small></div>
-        <div><strong>{g.units_landed}</strong><p>个单元合入 main，平均每个花 {g.agent_minutes_per_unit} 分钟 agent 时间</p><small>我只在要拍板时出现</small></div>
-        <div><strong>{fleet.sessions_14d}</strong><p>个 agent 会话，最近 14 天</p><small>一半以上由别的 agent 拉起</small></div>
-        <div><strong>{fleet.delegate.runs}</strong><p>次派单，同一份任务书交给不同厂商</p><small>Codex {fleet.delegate.codex} · Claude {fleet.delegate.claude}</small></div>
+        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>的代码第一轮会被另一位搭档打回来。不丢人，说明审查是真的在看。</p><small>{g.reviews} 次互相审查</small></div>
+        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>被挑出来的毛病确实是毛病，最后都修好了。</p><small>{g.findings_raised} 条审查意见</small></div>
+        <div><strong>{pct(g.train_check_pass)}<sup>%</sup></strong><p>的发车一次就过了整体检查，主干一直是好的。</p><small>{g.train_checks} 次发车检查</small></div>
+        <div><strong>{g.units_landed}</strong><p>件事做完、合进了主干，平均每件 AI 花了 {g.agent_minutes_per_unit} 分钟。</p><small>我只在需要拿主意时出现</small></div>
+        <div><strong>{fleet.sessions_14d}</strong><p>次 AI 对话，最近两周。</p><small>一半以上是搭档们自己叫上了彼此</small></div>
+        <div><strong>{fleet.delegate.runs}</strong><p>次派活：同一份任务说明，交给不同的搭档。</p><small>Codex {fleet.delegate.codex} 次 · Claude {fleet.delegate.claude} 次</small></div>
       </div>
     </section>
 
     <section class="track" aria-labelledby="track-title">
-      <div class="cr-label"><span>03 / THE LINE</span><h2 id="track-title">从一个想法，到 main</h2></div>
+      <div class="cr-label"><h2 id="track-title">一件事是<em>怎么做完的</em></h2></div>
       <ol class="track-line">
         {stations.map((s, i) => <li style={`--i:${i}`}><i></i><span>{s}</span></li>)}
         <b class="track-train" aria-hidden="true"></b>
       </ol>
       <div class="track-notes">
-        <p><em>单元</em>一个 worktree、一个分支、一个写入方。几个 agent 同时干活，互不踩脚。</p>
-        <p><em>门禁</em>先跑确定性检查，再让另一家厂商的模型审 diff。通过的结果记成回执，绑定到提交 SHA。</p>
-        <p><em>事件</em>PR、CI、评审、工单和消息汇进同一份事实记录，由规则决定什么时候叫醒 agent。我不当轮询器。</p>
-        <p><em>记忆</em>所有机器上的所有 agent 共用一份记忆，每条都带核实日期、过期时间和适用设备。</p>
+        <p><em>各干各的</em>每件小事有自己的分支和工作区，几位搭档同时干活，也不会互相踩脚。</p>
+        <p><em>互相把关</em>先跑自动检查，再请另一家的模型看改动。过了就留一张凭据，和那次提交绑在一起。</p>
+        <p><em>有事叫醒</em>PR、CI、评审和消息汇到一处，该谁接手就叫醒谁。我不用一直盯着屏幕。</p>
+        <p><em>共同记忆</em>所有机器上的搭档共用一份记忆，每一条都写着什么时候核实过、什么时候过期。</p>
       </div>
     </section>
 
     <section class="cr-work" aria-labelledby="work-title">
-      <div class="cr-label"><span>04 / WORK</span><h2 id="work-title">做过的东西</h2><a href="/work/">项目与仓库 ↗</a></div>
+      <div class="cr-label"><h2 id="work-title">我在做的</h2><a href="/work/">项目和仓库 ↗</a></div>
       <div class="cr-cards">
-        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>核心开发 / OPENDESIGN</span><h3>OpenDesign</h3><p>开源、本地优先的 AI 设计 agent 工作台。GitHub 11 万+ Star，我是核心开发者之一。</p><small>团队项目 ↗</small></a>
-        <a class="cr-card tf" href="/work/taskflow/"><span>个人开源 / AGENT WORKFLOWS</span><h3>taskflow <sup>v1.0</sup></h3><p>给 coding agent 的声明式工作流：验证任务图，查看发生了什么，回放，增量重算。</p><small>设计案例 · 源码 ↗</small></a>
+        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>核心开发者</span><h3>OpenDesign</h3><p>开源、本地优先的 AI 设计工作台，GitHub 11 万+ Star。我是核心开发者之一，大部分时间都在这里。</p><small>团队项目 ↗</small></a>
+        <a class="cr-card tf" href="/work/taskflow/"><span>我自己的项目</span><h3>taskflow <sup>v1.0</sup></h3><p>让 AI 的多步工作可以检查：每一步依赖什么，中断了能接着做，条件变了也知道哪些要重来。</p><small>设计案例和源码 ↗</small></a>
       </div>
     </section>
 
+    {lifeItems.length > 0 && (
+      <section class="cr-life" aria-labelledby="life-title">
+        <div class="cr-label"><h2 id="life-title">工作<em>之外</em></h2></div>
+        <div class="life-grid">{lifeItems.map((it) => it.href ? <a href={it.href}><h3>{it.title}</h3><p>{it.text}</p></a> : <div><h3>{it.title}</h3><p>{it.text}</p></div>)}</div>
+      </section>
+    )}
+
     <section class="cr-notes" aria-labelledby="notes-title">
-      <div class="cr-label"><span>05 / FIELD NOTES</span><h2 id="notes-title">一手笔记</h2><a href="/writing/">全部 {posts.length} 篇 ↗</a></div>
+      <div class="cr-label"><h2 id="notes-title">最近<em>写的</em></h2><a href="/writing/">全部 {posts.length} 篇 ↗</a></div>
       <div class="cr-note-list">{notes.map((post) => <a href={postLink(post)}><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span>{post.data.title}</span><i aria-hidden="true">↗</i></a>)}</div>
     </section>
 
     <section class="cr-contact">
-      <p class="mono">LET'S COMPARE NOTES</p>
-      <h2>你也在让 agent 真正干活？</h2>
-      <p>带一个具体问题来：一个复现、一条卡住的流水线，或者一个还没想清楚的决定。</p>
+      <h2>想聊聊的话，<em>写信给我。</em></h2>
+      <p>你也在和 AI 搭档一起干活、卡在某个地方，或者只是读到这里想打个招呼，都欢迎来信。带一个具体的问题来最好：一个复现、一个原型，或者一个还没想清楚的决定。</p>
       <a href="mailto:bshengtao@gmail.com">bshengtao@gmail.com ↗</a>
     </section>
   </div>
 </BaseLayout>
 
 <style>
-  .cr { --amber: #ffb547; --lime: #d2ff5a; --red: #ff6b5a; --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; color: var(--text) }
+  .cr { --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; color: var(--text) }
   .mono { font-family: var(--mono) }
   .cr a { color: inherit }
+  .cr a:hover { color: var(--hi) }
   .cr-hero { padding: 72px 0 56px; position: relative; min-height: 700px }
   .cr-hero > :not(.cr-stage) { position: relative; z-index: 1 }
   .cr-stage { position: absolute; top: 20px; bottom: 0; right: calc(50% - 50vw); width: 60vw; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%) }
-  .cr-meta { display: flex; gap: 28px; font: 11px/1 var(--mono); letter-spacing: 1.6px; color: var(--muted) }
-  .cr-clock { margin-left: auto; color: var(--lime) }
-  .cr-hero h1 { font: 500 clamp(52px, 8vw, 112px)/1.02 var(--display); letter-spacing: -0.04em; margin: 40px 0 34px }
-  .cr-hero h1 em { font-style: normal; color: var(--lime) }
-  .cr-lede { max-width: 600px; font-size: 18px; line-height: 1.9; color: #c9cfbf }
-  .cr-lede a { border-bottom: 1px solid var(--lime) }
-  .cr-crew { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 12px }
-  .cr-crew li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 10px 14px; font-size: 13px }
-  .cr-crew i { --c: var(--lime); width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); animation: pulse 2.4s ease-in-out infinite }
-  .cr-crew li:nth-child(1) i { --c: #ffa36b }
-  .cr-crew li:nth-child(2) i { animation-delay: .6s } .cr-crew li:nth-child(3) i { --c: #86e8ff; animation-delay: 1.2s }
-  .cr-crew li.human i { --c: #f4f6ee; animation: none }
+  .cr-greet { display: flex; align-items: baseline; gap: 10px; font-size: 15px; color: var(--muted) }
+  .cr-greet [data-greet] { color: var(--text); font-weight: 500 }
+  .cr-greet .sep { opacity: .5 }
+  .cr-clock { font-family: var(--mono); color: var(--hi) }
+  .cr-hero h1 { font: 500 clamp(38px, 5vw, 72px)/1.22 var(--display); letter-spacing: -0.02em; margin: 34px 0 30px }
+  .cr-hero h1 em { font-style: normal; color: var(--hi) }
+  .br-m { display: none }
+  .cr-lede { max-width: 600px; font-size: 18px; line-height: 2; color: var(--text); opacity: .86 }
+  .cr-lede a { border-bottom: 1px solid var(--hi) }
+  .cr-crew-wrap { margin-top: 40px }
+  .cr-crew-title { font-size: 13px; color: var(--muted); margin-bottom: 12px }
+  .cr-crew { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px }
+  .cr-crew li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); border-radius: 999px; padding: 9px 16px; font-size: 13.5px }
+  .cr-crew i { --c: var(--hi); width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); animation: pulse 2.8s ease-in-out infinite }
+  .cr-crew li:nth-child(1) i { --c: var(--v-claude) }
+  .cr-crew li:nth-child(2) i { --c: var(--v-codex); animation-delay: .7s }
+  .cr-crew li:nth-child(3) i { --c: var(--v-ag); animation-delay: 1.4s }
+  .cr-crew li.human i { --c: var(--v-me); animation: none }
   .cr-crew span { color: var(--muted) }
-  @keyframes pulse { 50% { opacity: .35 } }
+  @keyframes pulse { 50% { opacity: .4 } }
 
-  .board { background: #070806; border: 1px solid var(--line); padding: 28px 30px 22px; box-shadow: 0 30px 80px -40px #000 }
+  /* the departures board stays a dark physical object in both themes */
+  .board { background: var(--board-bg); color: var(--board-text); border-radius: 18px; padding: 30px 32px 24px; box-shadow: 0 30px 70px -40px rgba(40, 20, 5, .55) }
   .board-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px }
-  .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 26px var(--mono); letter-spacing: 4px; color: var(--amber) }
-  .board-head small { font: 13px var(--display); letter-spacing: 1px; color: var(--muted) }
-  .board-note { font: 11px var(--mono); color: var(--muted) }
-  .board-row { display: grid; grid-template-columns: 1.1fr 1.3fr .7fr .9fr 1.2fr; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid #1d211a }
-  .board-cols { font: 11px var(--mono); letter-spacing: 1.5px; color: var(--muted); border-top: 0 }
-  .board-row .mono { font-size: 19px; letter-spacing: 1px; color: #f3f1e6 }
-  .board-row small { font-size: 11px; color: var(--muted); margin-left: 10px; letter-spacing: 0 }
-  .gate-pass { color: var(--lime) !important } .gate-fail { color: var(--red) !important } .gate-none { color: var(--muted) !important }
+  .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 26px var(--mono); letter-spacing: 4px; color: #f2a65a }
+  .board-head small { font: 14px 'DM Sans', 'PingFang SC', sans-serif; letter-spacing: 0; color: var(--board-muted) }
+  .board-note { font: 12px var(--mono); color: var(--board-muted) }
+  .board-row { display: grid; grid-template-columns: 1.1fr 1.3fr .7fr .8fr 1.3fr; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
+  .board-cols { font-size: 12px; color: var(--board-muted); border-top: 0 }
+  .board-row .mono { font-size: 19px; letter-spacing: 1px; color: var(--board-text) }
+  .board-row small { font-size: 11px; color: var(--board-muted); margin-left: 10px; letter-spacing: 0 }
+  .gate { font-size: 15px } .gate-pass { color: #b8d98a } .gate-fail { color: #ff8a73 } .gate-none { color: var(--board-muted) }
   .status { display: flex; align-items: center; gap: 10px; font-size: 14px }
   .status i { width: 8px; height: 8px; border-radius: 50% }
-  .s-landed .status i { background: var(--lime) }
-  .s-dispatched .status i { background: var(--amber) }
-  .s-boarding .status { color: var(--amber) } .s-boarding .status i { background: var(--amber); animation: pulse 1s steps(2) infinite }
-  .s-sealed .status { color: var(--muted) } .s-sealed .status i { border: 1px solid var(--muted) }
+  .s-landed .status i { background: #b8d98a }
+  .s-dispatched .status i { background: #f2a65a }
+  .s-boarding .status { color: #f2a65a } .s-boarding .status i { background: #f2a65a; animation: pulse 1s steps(2) infinite }
+  .s-sealed .status { color: var(--board-muted) } .s-sealed .status i { border: 1px solid var(--board-muted) }
   [data-flap] { display: inline-block; white-space: pre }
-  .board-foot { margin-top: 18px; font-size: 13px; color: var(--muted); max-width: 760px; line-height: 1.8 }
+  .board-foot { margin-top: 18px; font-size: 13.5px; color: var(--board-muted); max-width: 780px; line-height: 1.9 }
 
-  .cr-label { display: flex; align-items: baseline; gap: 22px; border-top: 1px solid var(--line); padding: 28px 0 30px; margin-top: 88px }
-  .cr-label > span { font: 11px var(--mono); letter-spacing: 1.5px; color: var(--muted) }
-  .cr-label h2 { font: 500 28px var(--display); letter-spacing: -.5px }
-  .cr-label small { font: 12px var(--mono); color: var(--muted) }
-  .cr-label a { margin-left: auto; font-size: 13px; color: var(--muted) }
-  .gate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line) }
-  .gate-grid > div { background: var(--bg); padding: 30px 28px 26px; display: flex; flex-direction: column; gap: 12px; min-height: 220px }
-  .gate-grid strong { font: 500 64px/1 var(--display); letter-spacing: -2px; color: var(--lime) }
-  .gate-grid sup { font-size: 26px; margin-left: 4px; vertical-align: 26px }
-  .gate-grid p { font-size: 15px; line-height: 1.75; max-width: 260px }
-  .gate-grid small { margin-top: auto; font: 11px var(--mono); color: var(--muted); letter-spacing: .5px }
+  .cr-label { display: flex; align-items: baseline; gap: 22px; padding: 0 0 30px; margin-top: 110px }
+  .cr-label h2 { font: 500 clamp(28px, 3vw, 38px)/1.2 var(--display); letter-spacing: -0.01em }
+  .cr-label h2 em { font-style: normal; color: var(--hi) }
+  .cr-label small { font-size: 13px; color: var(--muted) }
+  .cr-label a { margin-left: auto; font-size: 14px; color: var(--muted) }
+  .gate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px }
+  .gate-grid > div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 220px }
+  .gate-grid strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
+  .gate-grid sup { font-size: 24px; margin-left: 4px; vertical-align: 24px }
+  .gate-grid p { font-size: 15px; line-height: 1.85; max-width: 300px }
+  .gate-grid small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
 
   .track-line { list-style: none; padding: 30px 0 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); position: relative }
   .track-line::before { content: ''; position: absolute; left: 6px; right: 6px; top: 36px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px) }
   .track-line li { position: relative; display: flex; flex-direction: column; gap: 18px; font-size: 15px }
-  .track-line li i { width: 14px; height: 14px; border: 2px solid var(--lime); background: var(--bg); border-radius: 50%; position: relative; z-index: 1 }
-  .track-line li:last-of-type i { background: var(--lime) }
-  .track-train { position: absolute; top: 31px; left: 0; width: 46px; height: 12px; background: var(--amber); border-radius: 2px; box-shadow: 0 0 18px var(--amber); animation: run 9s cubic-bezier(.6,0,.4,1) infinite; z-index: 2 }
+  .track-line li i { width: 14px; height: 14px; border: 2px solid var(--hi); background: var(--bg); border-radius: 50%; position: relative; z-index: 1 }
+  .track-line li:last-of-type i { background: var(--hi) }
+  .track-train { position: absolute; top: 31px; left: 0; width: 46px; height: 12px; background: var(--hi2); border-radius: 6px; box-shadow: 0 0 18px var(--hi2); animation: run 9s cubic-bezier(.6,0,.4,1) infinite; z-index: 2 }
   @keyframes run { 0% { left: 0; opacity: 0 } 6% { opacity: 1 } 88% { opacity: 1 } 100% { left: calc(100% - 46px); opacity: 0 } }
   .track-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; margin-top: 56px }
-  .track-notes p { font-size: 14px; color: var(--muted); line-height: 1.85 }
-  .track-notes em { display: block; font-style: normal; color: var(--text); font-size: 16px; margin-bottom: 8px }
+  .track-notes p { font-size: 14.5px; color: var(--muted); line-height: 1.9 }
+  .track-notes em { display: block; font: 500 19px var(--display); font-style: normal; color: var(--text); margin-bottom: 8px }
 
-  .cr-cards { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px }
-  .cr-card { display: flex; flex-direction: column; gap: 14px; padding: 30px; min-height: 260px; border: 1px solid var(--line); transition: transform .25s, border-color .25s }
-  .cr-card:hover { transform: translateY(-4px); border-color: var(--text) }
-  .cr-card > span { font: 11px var(--mono); letter-spacing: 1.4px; color: var(--muted) }
-  .cr-card h3 { font: 500 44px var(--display); letter-spacing: -1.5px; margin-top: 18px }
-  .cr-card h3 sup { font: 11px var(--mono); border: 1px solid currentColor; padding: 3px 6px; vertical-align: 26px; letter-spacing: .5px }
-  .cr-card p { font-size: 15px; line-height: 1.8; max-width: 460px }
-  .cr-card small { margin-top: auto; font-size: 12px; color: var(--muted) }
-  .cr-card.tf { background: var(--lime); color: #1c2216; border-color: var(--lime) }
-  .cr-card.tf h3, .cr-card.tf p { color: #1c2216 }
-  .cr-card.tf > span, .cr-card.tf small { color: #46572f }
+  .cr-cards { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px }
+  .cr-card { display: flex; flex-direction: column; gap: 14px; padding: 32px; min-height: 260px; border: 1px solid var(--line); border-radius: 18px; transition: transform .25s, border-color .25s, box-shadow .25s }
+  .cr-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--hi) 50%, transparent) }
+  .cr-card > span { font-size: 13px; color: var(--muted) }
+  .cr-card h3 { font: 500 44px var(--display); letter-spacing: -0.02em; margin-top: 18px }
+  .cr-card h3 sup { font: 11px var(--mono); border: 1px solid currentColor; border-radius: 999px; padding: 3px 8px; vertical-align: 24px }
+  .cr-card p { font-size: 15px; line-height: 1.85; max-width: 460px }
+  .cr-card small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
   .cr-card.od { background: var(--paper) }
+  .cr-card.od:hover { border-color: color-mix(in srgb, var(--hi) 55%, transparent) }
+  .cr .cr-card.tf, .cr .cr-card.tf:hover { background: var(--hi); border-color: var(--hi); color: var(--on-hi) }
+  .cr-card.tf > span, .cr-card.tf small, .cr-card.tf p, .cr-card.tf h3 { color: var(--on-hi) }
 
-  .cr-note-list a { display: grid; grid-template-columns: 120px 1fr 20px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 16px }
+  .life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px }
+  .life-grid > * { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px }
+  .life-grid h3 { font: 500 20px var(--display); margin-bottom: 8px }
+  .life-grid p { font-size: 14.5px; color: var(--muted); line-height: 1.85 }
+
+  .cr-note-list a { display: grid; grid-template-columns: 120px 1fr 20px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 16.5px }
   .cr-note-list time { font: 12px var(--mono); color: var(--muted); align-self: center }
   .cr-note-list i { font-style: normal; color: var(--muted) }
-  .cr-note-list a:hover span { color: var(--lime) }
 
-  .cr-contact { margin-top: 90px; padding: 48px; border: 1px solid var(--line); border-left: 3px solid var(--lime) }
-  .cr-contact .mono { font-size: 11px; letter-spacing: 1.6px; color: var(--muted) }
-  .cr-contact h2 { font: 500 34px var(--display); letter-spacing: -.8px; margin: 16px 0 }
-  .cr-contact > p:not(.mono) { color: var(--muted); max-width: 620px }
-  .cr-contact > a { display: inline-block; margin-top: 24px; font: 500 20px var(--display); border-bottom: 1px solid var(--lime); padding-bottom: 6px }
+  .cr-contact { margin-top: 110px; padding: 52px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px }
+  .cr-contact h2 { font: 500 clamp(28px, 3.2vw, 40px)/1.3 var(--display); margin-bottom: 18px }
+  .cr-contact h2 em { font-style: normal; color: var(--hi) }
+  .cr-contact > p { color: var(--muted); max-width: 640px; line-height: 1.95 }
+  .cr-contact > a { display: inline-block; margin-top: 26px; font: 500 20px var(--display); border-bottom: 1px solid var(--hi); padding-bottom: 6px }
 
   @media (max-width: 850px) {
     .gate-grid { grid-template-columns: 1fr 1fr }
     .track-notes { grid-template-columns: 1fr 1fr }
     .cr-cards { grid-template-columns: 1fr }
-    .board-row { grid-template-columns: 1.1fr 1.2fr .6fr .9fr 1.1fr }
+    .board-row { grid-template-columns: 1.1fr 1.2fr .6fr .8fr 1.3fr }
     .board-row .mono { font-size: 16px }
   }
   /* iPad landscape and small laptops: give the copy its own column */
@@ -199,48 +223,54 @@ const stations = ['想法', '单元', 'Agent', '门禁', '回执', '班车', 'ma
   /* tablets and iPad portrait: stack the hero so the scene never sits under the copy */
   @media (max-width: 1100px) {
     .cr-hero { min-height: 0; display: flex; flex-direction: column }
-    .cr-meta { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-crew { order: 4 }
+    .cr-greet { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-crew-wrap { order: 4 }
     .cr-stage { order: 2; position: relative; inset: auto; height: clamp(300px, 52vw, 460px); width: auto; margin: 0 -32px 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent) }
   }
   @media (max-width: 560px) {
+    .br-m { display: inline }
     .cr-hero { padding: 40px 0 36px }
     .cr-stage { height: 300px; margin: 0 -20px 18px }
-    .cr-meta { gap: 14px; font-size: 10px }
-    .cr-meta span:nth-child(2) { display: none }
+    .cr-greet { font-size: 14px }
     .cr-lede { font-size: 16px }
-    .board { padding: 20px 16px 16px; margin: 0 -4px }
+    .board { padding: 22px 16px 16px; margin: 0 -4px }
+    .board-head { flex-wrap: wrap; gap: 6px }
     .board-head h2 { font-size: 20px; letter-spacing: 2px }
     .board-note { display: none }
-    .board-row { grid-template-columns: 62px 1fr 34px 52px; gap: 10px }
-    .board-row > :nth-child(5) { grid-column: 2 / -1; font-size: 12px; margin-top: -6px }
+    .board-row { grid-template-columns: 62px 1fr 34px 44px; gap: 10px }
+    .board-row > :nth-child(5) { grid-column: 2 / -1; font-size: 12.5px; margin-top: -6px }
     .board-cols > :nth-child(5) { display: none }
     .board-row .mono { font-size: 15px }
     .board-row small { display: none }
     .gate-grid { grid-template-columns: 1fr }
     .gate-grid > div { min-height: 0 }
-    .gate-grid strong { font-size: 54px }
+    .gate-grid strong { font-size: 52px }
     .track-line { grid-template-columns: 1fr; gap: 18px; padding-left: 4px }
     .track-line::before { left: 10px; right: auto; top: 30px; bottom: 6px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 10px, transparent 10px 16px) }
     .track-line li { flex-direction: row; align-items: center }
     .track-train { display: none }
     .track-notes { grid-template-columns: 1fr; gap: 22px; margin-top: 36px }
-    .cr-label { flex-wrap: wrap; gap: 8px 16px; margin-top: 60px }
-    .cr-label h2 { font-size: 23px; width: 100% ; order: 2 }
-    .cr-label a { order: 1 }
+    .cr-label { flex-wrap: wrap; gap: 8px 16px; margin-top: 72px }
+    .cr-label a { margin-left: 0 }
     .cr-card h3 { font-size: 36px }
     .cr-note-list a { grid-template-columns: 1fr 16px; gap: 6px 12px }
     .cr-note-list time { grid-column: 1 / -1 }
-    .cr-contact { padding: 30px 22px }
-    .cr-contact h2 { font-size: 26px }
+    .cr-contact { padding: 30px 22px; border-radius: 18px }
   }
   @media (prefers-reduced-motion: reduce) { .track-train, .cr-crew i, .s-boarding .status i { animation: none } }
 </style>
 
 <script>
+  // greet by the hour in Shanghai, where the person behind the site is
+  const parts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]))
+  const greetFor = (h: number) => (h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : h < 23 ? '晚上好' : '夜深了')
+  const greet = document.querySelector<HTMLElement>('[data-greet]')
   const clock = document.querySelector<HTMLElement>('[data-clock]')
-  const fmt = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-  const tick = () => { if (clock) clock.textContent = fmt.format(new Date()) }
-  tick(); setInterval(tick, 1000)
+  const tick = () => {
+    const p = parts(new Date())
+    if (clock) clock.textContent = `${p.hour.padStart(2, '0')}:${p.minute}`
+    if (greet) greet.textContent = greetFor(Number(p.hour))
+  }
+  tick(); setInterval(tick, 15000)
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!still) {
