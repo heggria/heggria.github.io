@@ -17,7 +17,11 @@ export async function GET(context: APIContext) {
 
   const flagships = posts.filter(p => postLang(p) === 'en')
   const agentNotes2026 = posts.filter(p => postLang(p) === 'zh' && yearOf(p) >= 2026)
+  const recent2026 = [...flagships, ...agentNotes2026]
   const legacyArchive = posts.filter(p => yearOf(p) < 2026)
+  const approxFullKiB = Math.round(
+    (recent2026.reduce((sum, p) => sum + Buffer.byteLength(p.body ?? '', 'utf8') + 380, 2600)) / 1024,
+  )
 
   const lines: string[] = [
     '# Heggria',
@@ -28,7 +32,7 @@ export async function GET(context: APIContext) {
     '',
     `- [About Heggria](${origin}about/): Background, engineering approach, and contact links`,
     `- [Work & Projects](${origin}work/): OpenDesign and taskflow overview`,
-    `- [Full LLM Context (2026 Focused)](${origin}llms-full.txt): Complete profile, project summaries, and all 10 essays and agent notes from 2026 (~44 KiB)`,
+    `- [Full LLM Context (2026 Focused)](${origin}llms-full.txt): Complete profile, project summaries, and all ${recent2026.length} essays and agent notes from 2026 (~${approxFullKiB} KiB)`,
     `- [RSS Feed](${origin}rss.xml): Original writing feed`,
     '- [GitHub](https://github.com/heggria): Public repositories and profile',
     '- [X (@heggriabu)](https://x.com/heggriabu): Engineering notes and threads',

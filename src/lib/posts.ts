@@ -79,7 +79,7 @@ export const postDisplayDescription = (post: Post) =>
   post.data.description_en || post.data.description || excerptOf(post.body) || post.data.title
 export const yearOf = (post: Post) => Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai', year: 'numeric' }).format(post.data.date))
 export const postLink = (post: Post) => post.data.redirect || `/writing/${post.id}/`
-export const published = (post: Post) => !post.data.draft && post.data.date <= new Date()
+export const published = (post: Post) => !post.data.draft && dateOnly(post.data.date) <= dateOnly(new Date())
 export const archived = (post: Post) => Boolean(post.data.draft)
 export const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf()
 export const rssOrder = (a: Post, b: Post) => {
@@ -92,8 +92,23 @@ export const rssOrder = (a: Post, b: Post) => {
   if (byTime !== 0) return byTime
   return a.id.localeCompare(b.id)
 }
+export function relatedPosts(current: Post, all: Post[], limit = 2): Post[] {
+  const lang = postLang(current)
+  const candidates = all.filter(p => published(p) && p.id !== current.id)
+  return candidates
+    .sort((a, b) => {
+      const aSameLang = postLang(a) === lang ? 0 : 1
+      const bSameLang = postLang(b) === lang ? 0 : 1
+      if (aSameLang !== bSameLang) return aSameLang - bSameLang
+      const aRecent = yearOf(a) >= 2026 ? 0 : 1
+      const bRecent = yearOf(b) >= 2026 ? 0 : 1
+      if (aRecent !== bRecent) return aRecent - bRecent
+      return rssOrder(a, b)
+    })
+    .slice(0, limit)
+}
 
 type Daily = CollectionEntry<'daily'>
 export const dailyLang = (d: Daily): 'en' | 'zh' => detectLang(d.data.lang, d.data.title)
-export const dailyPublished = (d: Daily) => !d.data.draft && d.data.date <= new Date()
+export const dailyPublished = (d: Daily) => !d.data.draft && dateOnly(d.data.date) <= dateOnly(new Date())
 export const dailyNewestFirst = (a: Daily, b: Daily) => b.data.date.valueOf() - a.data.date.valueOf()

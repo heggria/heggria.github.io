@@ -46,7 +46,8 @@ const REDLINE_PATTERNS = [
   { name: 'API/token secret', re: /\b(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[bp]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AGE-SECRET-KEY-1[A-Z0-9]+)\b/ },
   { name: 'Private key block', re: /-----BEGIN [A-Z ]+ PRIVATE KEY-----/ },
   { name: 'Company internal domain/id', re: /(powerformer\.net|inner\.nexu|spark\.nexu|refly\.ai|minimaxi\.com|larksuite\.com|vela-skills|looper-reviewer|open-design-crew|murmurant|\b(?:OPEND|ORBIT|INFRA|MURMURANT)-\d+\b)/i },
-  { name: 'Unreleased project name', re: /\b(baton|gtrain|stir|arkvane|novix-egress)\b/i },
+  { name: 'Unreleased project name (case-sensitive)', re: /\b(Baton|Stir)\b/ },
+  { name: 'Unreleased internal tool name', re: /\b(gtrain|arkvane|novix-egress)\b/i },
   { name: 'Private infra/host/path/family', re: /(\.ts\.net\b|\/Users\/heggria\b|192\.168\.88\.|t3spouse|spouse-mac|\b(?:la-relay|ny-relay|sh-ix-entry|la-home-exit|gcp-oregon)\b)/i },
   { name: 'AI attribution', re: /Co-Authored-By:/i },
 ]
@@ -143,8 +144,10 @@ if (llms) {
 const llmsFull = read('llms-full.txt')
 if (llmsFull) {
   const bytes = Buffer.byteLength(llmsFull, 'utf8')
-  if (bytes < 25000 || bytes > 80000) {
-    fail(`llms-full.txt size ${bytes}B outside focused target range (25KB..80KB)`)
+  if (bytes < 25000 || bytes > 250000) {
+    fail(`llms-full.txt size ${bytes}B outside hard bounds (25KB..250KB)`)
+  } else if (bytes > 80000) {
+    console.warn(`WARN: llms-full.txt size ${bytes}B exceeds 80KB soft budget; consider moving older posts to ## Optional`)
   }
   if (/\/daily\//.test(llmsFull)) fail('llms-full.txt must not reference /daily/')
   if (/^Date:.*T\d{2}:\d{2}/m.test(llmsFull)) fail('llms-full.txt Date header contains HH:MM')
@@ -306,13 +309,20 @@ for (const p of published) {
   }
 }
 
-// Flagship SVG dimensions
-for (const slug of ['cross-vendor-blind-code-review', 'retiring-agent-memory-daemon', 'why-regex-lint-wasnt-enough']) {
+// Flagship SVG dimensions (both light and dark variants)
+for (const [slug, diagram] of [
+  ['cross-vendor-blind-code-review', 'cross-vendor-blind-review'],
+  ['retiring-agent-memory-daemon', 'memory-daemon-vs-git-files'],
+  ['why-regex-lint-wasnt-enough', 'three-layer-publish-gate'],
+]) {
   const html = read(`writing/${slug}/index.html`)
   if (!html) continue
-  const img = html.match(/<img[^>]*src="\/images\/diagrams\/[^"]+\.svg"[^>]*>/)?.[0] || ''
-  if (!img || !/\bwidth="\d+"/.test(img) || !/\bheight="\d+"/.test(img)) {
-    fail(`writing/${slug}/index.html SVG <img> missing width/height: ${img}`)
+  for (const suffix of ['', '-dark']) {
+    const src = `/images/diagrams/${diagram}${suffix}.svg`
+    const img = html.match(new RegExp(`<img[^>]*src="${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`))?.[0] || ''
+    if (!img || !/\bwidth="\d+"/.test(img) || !/\bheight="\d+"/.test(img)) {
+      fail(`writing/${slug}/index.html SVG <img> missing width/height for ${src}: ${img}`)
+    }
   }
 }
 

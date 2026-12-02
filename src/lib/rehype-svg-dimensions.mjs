@@ -31,21 +31,69 @@ function readSvgDimensions(src) {
   return dims
 }
 
-function visit(node) {
-  if (!node || typeof node !== 'object') return
-  if (node.type === 'element' && node.tagName === 'img' && node.properties) {
-    const src = node.properties.src
-    if (typeof src === 'string' && src.startsWith('/') && src.endsWith('.svg')) {
-      const dims = readSvgDimensions(src)
-      if (dims) {
-        if (!node.properties.width) node.properties.width = dims.width
-        if (!node.properties.height) node.properties.height = dims.height
-      }
-      if (!node.properties.decoding) node.properties.decoding = 'async'
-    }
+function buildImg(src, alt, dims, extraClass) {
+  const properties = { src, alt: alt ?? '', decoding: 'async' }
+  if (dims) {
+    properties.width = dims.width
+    properties.height = dims.height
   }
-  if (Array.isArray(node.children)) {
-    for (const child of node.children) visit(child)
+  if (extraClass) properties.className = [extraClass]
+  return { type: 'element', tagName: 'img', properties, children: [] }
+}
+
+function buildDiagramLink(src, alt, dims, themeClass) {
+  return {
+    type: 'element',
+    tagName: 'a',
+    properties: {
+      href: src,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      title: 'Open full-size diagram in a new tab',
+      className: ['diagram-link', themeClass],
+    },
+    children: [buildImg(src, alt, dims, themeClass)],
+  }
+}
+
+function visit(node) {
+  if (!node || typeof node !== 'object' || !Array.isArray(node.children)) return
+  for (let i = 0; i < node.children.length; i++) {
+    const child = node.children[i]
+    if (child?.type === 'element' && child.tagName === 'img' && child.properties) {
+      const src = child.properties.src
+      if (typeof src === 'string' && src.startsWith('/') && src.endsWith('.svg')) {
+        const dims = readSvgDimensions(src)
+        const darkSrc = src.replace(/\.svg$/, '-dark.svg')
+        const darkPath = path.resolve('public', darkSrc.replace(/^\/+/, ''))
+        if (fs.existsSync(darkPath)) {
+          const darkDims = readSvgDimensions(darkSrc) || dims
+          const alt = typeof child.properties.alt === 'string' ? child.properties.alt : ''
+          node.children[i] = {
+            type: 'element',
+            tagName: 'span',
+            properties: { className: ['diagram-wrap'] },
+            children: [
+              buildDiagramLink(src, alt, dims, 'diagram-light'),
+              buildDiagramLink(darkSrc, alt, darkDims, 'diagram-dark'),
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['diagram-hint'] },
+                children: [{ type: 'text', value: 'Click or tap diagram to open full size ↗' }],
+              },
+            ],
+          }
+          continue
+        }
+        if (dims) {
+          if (!child.properties.width) child.properties.width = dims.width
+          if (!child.properties.height) child.properties.height = dims.height
+        }
+        if (!child.properties.decoding) child.properties.decoding = 'async'
+      }
+    }
+    visit(child)
   }
 }
 
