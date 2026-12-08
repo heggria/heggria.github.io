@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_date": "2026-12-07",
+  "updated_date": "2026-12-08",
   "since": "2026-11-16",
   "scope": "personal-repos-only",
   "gate": {
@@ -19,7 +19,7 @@
     "claude": 116
   },
   "sessions_14d": {
-    "total": 165,
+    "total": 166,
     "agent_spawned": 141
   },
   "daily_summary": [
