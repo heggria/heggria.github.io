@@ -25,7 +25,7 @@ export async function GET(context: APIContext) {
     '',
     '## Author Profile',
     '',
-    'Heggria is a software engineer living in Shanghai (previously Shenzhen and Beijing) and one of the core developers at OpenDesign (https://github.com/nexu-io/open-design), writing primarily TypeScript, Go, and Python.',
+    'Heggria is a software engineer living in Silicon Valley, CA (previously Shenzhen, Beijing and Shanghai) and one of the core developers at OpenDesign (https://github.com/nexu-io/open-design), writing primarily TypeScript, Go, and Python.',
     '',
     'Most days Heggria builds production software alongside AI coding agents (Claude Code, Codex, Antigravity): each task runs in an isolated git worktree, automated checks run first, and a model from a different vendor reviews the diff before merge while Heggria sets boundaries, makes decisions, and owns what ships.',
     '',

@@ -1,4 +1,4 @@
-/* Site layer: warm paper by day, lamplight by night (theme follows Shanghai time, see BaseLayout). */
+/* Site layer: warm paper by day, lamplight by night (theme follows Silicon Valley time, see BaseLayout). */
 :root, :root[data-theme=light] {
   --bg: #f7f2e9; --paper: #efe6d7; --text: #2b241e; --muted: #7c6f62; --line: #e2d7c5;
   --hi: #c4572a; --hi-soft: rgba(196, 87, 42, .1); --on-hi: #fffaf2; --hi2: #b7791f;
