@@ -36,11 +36,11 @@ const defaultImage = new URL('/og.png', origin).href
 
 const {
   title = 'Heggria · Writing code with AI teammates',
-  description = 'Heggria, core developer at OpenDesign in Shanghai. I write code together with AI teammates. Projects, experiments, and engineering notes.',
+  description = 'Heggria, core developer at OpenDesign in Silicon Valley, CA. I write code together with AI teammates. Projects, experiments, and engineering notes.',
   canonical = defaultCanonical,
   type = 'website',
   image = defaultImage,
-  imageAlt = 'Heggria in Shanghai, writing code with AI teammates, alongside a diagram of parallel branches merging into main.',
+  imageAlt = 'Heggria in Silicon Valley, writing code with AI teammates, alongside a diagram of parallel branches merging into main.',
   noindex = false,
   redirectTo,
   htmlLang = 'en',
@@ -57,7 +57,7 @@ const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.dat
 const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
 ---
 <!doctype html>
-<html lang={htmlLang} data-theme="dark" data-shanghai="dark">
+<html lang={htmlLang} data-theme="dark" data-localday="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -93,14 +93,14 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
       breadcrumbs={structuredData?.breadcrumbs}
     />
     <script is:inline>
-      // The site follows daylight in Shanghai: paper by day, lamplight at night. A visitor's own pick wins.
+      // The site follows daylight in Silicon Valley: paper by day, lamplight at night. A visitor's own pick wins.
       (() => {
-        const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
-        const shanghai = h >= 7 && h < 19 ? 'light' : 'dark'
+        const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
+        const localday = h >= 7 && h < 19 ? 'light' : 'dark'
         let pick; try { pick = localStorage.getItem('theme-pick') } catch {}
         const root = document.documentElement
-        root.dataset.shanghai = shanghai
-        root.dataset.theme = pick === 'light' || pick === 'dark' ? pick : shanghai
+        root.dataset.localday = localday
+        root.dataset.theme = pick === 'light' || pick === 'dark' ? pick : localday
       })()
     </script>
     <title>{title}</title>
@@ -123,7 +123,7 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
     </header>
     <main id="content"><slot /></main>
     <footer class="site-footer" data-pagefind-ignore lang={chromeLang}>
-      <a href="/" class="footer-name">Heggria<span>Shanghai · OpenDesign</span></a>
+      <a href="/" class="footer-name">Heggria<span>Silicon Valley · OpenDesign</span></a>
       <div><a href="https://x.com/heggriabu">X</a><a href="https://github.com/heggria">GitHub</a><a href="/rss.xml">RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
       <span class="copyright">2022–{new Date().getFullYear()}</span>
     </footer>
@@ -135,8 +135,8 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
       toggle?.addEventListener('click', () => {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
         root.dataset.theme = next
-        // picking whatever Shanghai already shows means "follow Shanghai again"
-        try { if (next === root.dataset.shanghai) localStorage.removeItem('theme-pick'); else localStorage.setItem('theme-pick', next) } catch {}
+        // picking whatever local daylight already shows means "follow local daylight again"
+        try { if (next === root.dataset.localday) localStorage.removeItem('theme-pick'); else localStorage.setItem('theme-pick', next) } catch {}
         label()
       })
     </script>

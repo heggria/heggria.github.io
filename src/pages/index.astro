@@ -20,13 +20,13 @@ const stations = ['An idea', 'Small scope', 'Agent builds', 'Cross-review', 'Rec
 const lifeItems: { title: string; text: string; href?: string }[] = life.items
 const route: { city: string; note: string }[] = life.route ?? []
 ---
-<BaseLayout title="Heggria · Writing code with AI teammates" description="Heggria, core developer at OpenDesign in Shanghai. Writing production code together with AI coding agents, plus projects and engineering notes.">
+<BaseLayout title="Heggria · Writing code with AI teammates" description="Heggria, core developer at OpenDesign in Silicon Valley, CA. Writing production code together with AI coding agents, plus projects and engineering notes.">
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
-      <p class="cr-greet"><span data-greet>Hi there</span><span class="sep">·</span>Shanghai <span class="cr-clock" data-clock>--:--</span></p>
+      <p class="cr-greet"><span data-greet>Hi there</span><span class="sep">·</span>Silicon Valley <span class="cr-clock" data-clock>--:--</span></p>
       <h1 id="cr-title">I'm Heggria,<br><em>I write code with<br class="br-m"> my AI teammates.</em></h1>
-      <p class="cr-lede">I live in Shanghai and I'm one of the core developers at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>. Most days I build software together with a few AI agents: they write code and review each other's diffs, while I set boundaries, make the calls, and own what ships. This site holds the projects I build and the notes I write.</p>
+      <p class="cr-lede">I'm based in Silicon Valley, CA, and I'm one of the core developers at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>. Most days I build software together with a few AI agents: they write code and review each other's diffs, while I set boundaries, make the calls, and own what ships. This site holds the projects I build and the notes I write.</p>
       <div class="cr-crew-wrap">
         <p class="cr-crew-title">My teammates</p>
         <ul class="cr-crew">
@@ -240,8 +240,8 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-card.tf > span, .cr-card.tf small, .cr-card.tf p, .cr-card.tf h3 { color: var(--on-hi) }
 
   .life-intro { font-size: 17px; line-height: 1.9; max-width: 620px; margin: -8px 0 40px }
-  .life-route { list-style: none; padding: 0; margin: 0 0 44px; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; max-width: 860px }
-  .life-route::before { content: ''; position: absolute; left: 8px; right: 33%; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, var(--hi) 0 8px, transparent 8px 14px); opacity: .55 }
+  .life-route { list-style: none; padding: 0; margin: 0 0 44px; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; max-width: 860px }
+  .life-route::before { content: ''; position: absolute; left: 8px; right: 25%; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, var(--hi) 0 8px, transparent 8px 14px); opacity: .55 }
   .life-route li { position: relative; display: flex; flex-direction: column; gap: 6px }
   .life-route i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hi); background: var(--bg); margin-bottom: 12px }
   .life-route li.now i { background: var(--hi); box-shadow: 0 0 0 6px var(--hi-soft) }
@@ -313,6 +313,11 @@ const route: { city: string; note: string }[] = life.route ?? []
     .cr-contact { padding: 30px 22px; border-radius: 18px }
     .life-intro { font-size: 16px }
     .life-route b { font-size: 24px }
+    /* Four cities no longer fit side by side on phones: stack the route vertically. */
+    .life-route { grid-template-columns: 1fr; gap: 22px }
+    .life-route::before { left: 9px; right: auto; top: 10px; bottom: 30px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--hi) 0 8px, transparent 8px 14px) }
+    .life-route li { display: grid; grid-template-columns: 20px auto 1fr; column-gap: 16px; align-items: center }
+    .life-route i { margin-bottom: 0 }
     .life-grid { grid-template-columns: 1fr; gap: 10px }
     .life-grid > * { padding: 18px 20px }
   }
@@ -320,8 +325,8 @@ const route: { city: string; note: string }[] = life.route ?? []
 </style>
 
 <script>
-  // greet by the hour in Shanghai, where the person behind the site is
-  const parts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]))
+  // greet by the hour in Silicon Valley, where the person behind the site is
+  const parts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]))
   const greetFor = (h: number) => (h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : h < 23 ? 'Good evening' : 'Late night')
   const greet = document.querySelector<HTMLElement>('[data-greet]')
   const clock = document.querySelector<HTMLElement>('[data-clock]')

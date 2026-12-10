@@ -26,7 +26,7 @@ export async function GET(context: APIContext) {
   const lines: string[] = [
     '# Heggria',
     '',
-    '> Software engineer in Shanghai, core developer at OpenDesign, and creator of taskflow. I write production software together with AI coding agents and publish empirical notes on agent verification, workflow runtimes, and engineering boundaries.',
+    '> Software engineer in Silicon Valley, CA, core developer at OpenDesign, and creator of taskflow. I write production software together with AI coding agents and publish empirical notes on agent verification, workflow runtimes, and engineering boundaries.',
     '',
     '## Author & Links',
     '',

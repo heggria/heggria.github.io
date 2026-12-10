@@ -5,7 +5,7 @@ export const AUTHOR_ORG = {
   name: 'OpenDesign',
   url: 'https://github.com/nexu-io/open-design',
 } as const
-export const AUTHOR_LOCATION = 'Shanghai, China'
+export const AUTHOR_LOCATION = 'Silicon Valley, CA, USA'
 export const AUTHOR_KNOWS_ABOUT = [
   'AI coding agents',
   'Developer tools',

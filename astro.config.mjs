@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap'
 import remarkGfm from 'remark-gfm'
 import rehypeSvgDimensions from './src/lib/rehype-svg-dimensions.mjs'
 
-function toShanghaiDateOnly(raw) {
+function toLocalDateOnly(raw) {
   const d = new Date(raw.trim().replace(/^['"]|['"]$/g, ''))
   if (Number.isNaN(d.getTime())) return null
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(d)
@@ -30,7 +30,7 @@ function scanPosts() {
       continue
     }
     const dateMatch = fm?.[1].match(/^date:\s*(.+)$/m)
-    const ymd = dateMatch ? toShanghaiDateOnly(dateMatch[1]) : null
+    const ymd = dateMatch ? toLocalDateOnly(dateMatch[1]) : null
     if (ymd) {
       dates.set(base, ymd)
       dates.set(normalized, ymd)
