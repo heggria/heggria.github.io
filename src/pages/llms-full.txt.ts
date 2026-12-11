@@ -64,7 +64,7 @@ export async function GET(context: APIContext) {
     if (post.data.title_en && post.data.title !== post.data.title_en) {
       sections.push(`Original title: ${post.data.title}`)
     }
-    sections.push(`Date: ${dateOnly(post.data.date)}`)
+    sections.push(`Date: ${dateOnly(post.data.date, lang)}`)
     sections.push(`Language: ${lang === 'zh' ? 'zh-CN' : 'en'}`)
     sections.push(`URL: ${htmlUrl}`)
     sections.push(`Markdown: ${mdUrl}`)

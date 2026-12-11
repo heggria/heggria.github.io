@@ -30,7 +30,7 @@ const description = post.data.description || excerptOf(post.body) || post.data.t
 const related: RelatedItem[] = relatedPosts(post, allPosts, 2).map(p => ({
   href: postLink(p),
   title: postDisplayTitle(p),
-  date: dateOnly(p.data.date),
+  date: dateOnly(p.data.date, postLang(p)),
   description: postDisplayDescription(p),
   lang: postLang(p),
 }))

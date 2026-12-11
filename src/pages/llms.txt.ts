@@ -48,7 +48,7 @@ export async function GET(context: APIContext) {
     ...flagships.map(p => {
       const mdUrl = `${origin}writing/${p.id}.md`
       const htmlUrl = `${origin}writing/${p.id}/`
-      return `- [${postDisplayTitle(p)}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date)}): ${postDisplayDescription(p)}`
+      return `- [${postDisplayTitle(p)}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date, postLang(p))}): ${postDisplayDescription(p)}`
     }),
     '',
     '## 2026 Agent Engineering Notes (Chinese)',
@@ -56,7 +56,7 @@ export async function GET(context: APIContext) {
     ...agentNotes2026.map(p => {
       const mdUrl = `${origin}writing/${p.id}.md`
       const htmlUrl = `${origin}writing/${p.id}/`
-      return `- [${postDisplayTitle(p)}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date)}, zh): ${postDisplayDescription(p)}`
+      return `- [${postDisplayTitle(p)}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date, postLang(p))}, zh): ${postDisplayDescription(p)}`
     }),
     '',
     '## Optional',
@@ -66,7 +66,7 @@ export async function GET(context: APIContext) {
     ...legacyArchive.map(p => {
       const mdUrl = `${origin}writing/${p.id}.md`
       const htmlUrl = `${origin}writing/${p.id}/`
-      return `- [${p.data.title}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date)}, zh)`
+      return `- [${p.data.title}](${mdUrl}) ([HTML](${htmlUrl}), ${dateOnly(p.data.date, postLang(p))}, zh)`
     }),
     '',
   ]

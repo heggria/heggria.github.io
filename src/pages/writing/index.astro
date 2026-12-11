@@ -32,7 +32,7 @@ const years = [...new Set(posts.map(yearOf))]
               const searchBlob = `${post.data.title} ${post.data.title_en || ''} ${post.data.description || ''} ${post.data.description_en || ''} ${post.data.tags.join(' ')}`.toLowerCase()
               return (
                 <a class="archive-row" href={postLink(post)} data-year={year} data-lang={lang} data-search={searchBlob}>
-                  <time datetime={dateOnly(post.data.date)}>{formatDate(post.data.date, true)}</time>
+                  <time datetime={dateOnly(post.data.date, lang)}>{formatDate(post.data.date, true, lang)}</time>
                   <span>
                     <span class="archive-title" lang={!post.data.title_en && lang === 'zh' ? 'zh-CN' : undefined}>
                       {displayTitle}

@@ -7,10 +7,19 @@ import sitemap from '@astrojs/sitemap'
 import remarkGfm from 'remark-gfm'
 import rehypeSvgDimensions from './src/lib/rehype-svg-dimensions.mjs'
 
-function toLocalDateOnly(raw) {
+// Dates follow the content's language: Chinese content uses Shanghai time, English content uses US Pacific time.
+// Same rule as detectLang in src/lib/posts.ts: frontmatter lang wins, otherwise a CJK title means Chinese.
+function contentLang(fm) {
+  const lang = fm.match(/^lang:\s*['"]?([A-Za-z-]+)/m)?.[1]?.toLowerCase()
+  if (lang === 'en' || lang === 'zh' || lang?.startsWith('zh-') || lang?.startsWith('en-')) return lang.startsWith('zh') ? 'zh' : 'en'
+  const title = fm.match(/^title:\s*(.+)$/m)?.[1] ?? ''
+  return /[\u3400-\u9fff]/.test(title) ? 'zh' : 'en'
+}
+
+function toLocalDateOnly(raw, lang) {
   const d = new Date(raw.trim().replace(/^['"]|['"]$/g, ''))
   if (Number.isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(d)
+  return new Intl.DateTimeFormat('en-CA', { timeZone: lang === 'zh' ? 'Asia/Shanghai' : 'America/Los_Angeles' }).format(d)
 }
 
 function scanPosts() {
@@ -30,7 +39,7 @@ function scanPosts() {
       continue
     }
     const dateMatch = fm?.[1].match(/^date:\s*(.+)$/m)
-    const ymd = dateMatch ? toLocalDateOnly(dateMatch[1]) : null
+    const ymd = dateMatch ? toLocalDateOnly(dateMatch[1], contentLang(fm[1])) : null
     if (ymd) {
       dates.set(base, ymd)
       dates.set(normalized, ymd)

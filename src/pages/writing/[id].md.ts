@@ -16,7 +16,7 @@ export function GET(context: APIContext) {
   const origin = siteOrigin(context.site)
   const lang = postLang(post)
   const url = new URL(`/writing/${post.id}/`, origin).href
-  const pubDate = dateOnly(post.data.date)
+  const pubDate = dateOnly(post.data.date, lang)
 
   const header: string[] = [
     '---',

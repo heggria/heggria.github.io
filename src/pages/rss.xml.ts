@@ -17,7 +17,7 @@ export async function GET(context: { site: URL }) {
       return {
         title,
         description: postDisplayDescription(post),
-        pubDate: utcMidnightDate(post.data.date),
+        pubDate: utcMidnightDate(post.data.date, lang),
         link: `/writing/${post.id}/`,
       }
     }),
