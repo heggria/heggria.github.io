@@ -16,10 +16,15 @@ export function wordCountOf(body = '') {
   return chinese + words
 }
 
-export function formatDate(date: Date, compact = false) {
+export type ContentLang = 'en' | 'zh'
+
+// Dates follow the content's language: Chinese content uses Shanghai time, English content uses US Pacific time.
+export const timeZoneFor = (lang: ContentLang) => (lang === 'zh' ? 'Asia/Shanghai' : 'America/Los_Angeles')
+
+export function formatDate(date: Date, compact = false, lang: ContentLang = 'zh') {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Shanghai',
+      timeZone: timeZoneFor(lang),
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -28,12 +33,12 @@ export function formatDate(date: Date, compact = false) {
   return compact ? `${parts.month}-${parts.day}` : `${parts.year}-${parts.month}-${parts.day}`
 }
 
-export function dateOnly(date: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(date)
+export function dateOnly(date: Date, lang: ContentLang = 'zh'): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timeZoneFor(lang) }).format(date)
 }
 
-export function utcMidnightDate(date: Date): Date {
-  return new Date(`${dateOnly(date)}T00:00:00Z`)
+export function utcMidnightDate(date: Date, lang: ContentLang = 'zh'): Date {
+  return new Date(`${dateOnly(date, lang)}T00:00:00Z`)
 }
 
 export function detectLang(lang: string | undefined, title: string): 'en' | 'zh' {
@@ -77,13 +82,13 @@ export const postLang = (post: Post): 'en' | 'zh' => detectLang(post.data.lang, 
 export const postDisplayTitle = (post: Post) => post.data.title_en || post.data.title
 export const postDisplayDescription = (post: Post) =>
   post.data.description_en || post.data.description || excerptOf(post.body) || post.data.title
-export const yearOf = (post: Post) => Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai', year: 'numeric' }).format(post.data.date))
+export const yearOf = (post: Post) => Number(new Intl.DateTimeFormat('en', { timeZone: timeZoneFor(postLang(post)), year: 'numeric' }).format(post.data.date))
 export const postLink = (post: Post) => post.data.redirect || `/writing/${post.id}/`
-export const published = (post: Post) => !post.data.draft && dateOnly(post.data.date) <= dateOnly(new Date())
+export const published = (post: Post) => !post.data.draft && dateOnly(post.data.date, postLang(post)) <= dateOnly(new Date(), postLang(post))
 export const archived = (post: Post) => Boolean(post.data.draft)
 export const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf()
 export const rssOrder = (a: Post, b: Post) => {
-  const byDay = dateOnly(b.data.date).localeCompare(dateOnly(a.data.date))
+  const byDay = dateOnly(b.data.date, postLang(b)).localeCompare(dateOnly(a.data.date, postLang(a)))
   if (byDay !== 0) return byDay
   const aEn = postLang(a) === 'en' ? 0 : 1
   const bEn = postLang(b) === 'en' ? 0 : 1
@@ -110,5 +115,5 @@ export function relatedPosts(current: Post, all: Post[], limit = 2): Post[] {
 
 type Daily = CollectionEntry<'daily'>
 export const dailyLang = (d: Daily): 'en' | 'zh' => detectLang(d.data.lang, d.data.title)
-export const dailyPublished = (d: Daily) => !d.data.draft && dateOnly(d.data.date) <= dateOnly(new Date())
+export const dailyPublished = (d: Daily) => !d.data.draft && dateOnly(d.data.date, dailyLang(d)) <= dateOnly(new Date(), dailyLang(d))
 export const dailyNewestFirst = (a: Daily, b: Daily) => b.data.date.valueOf() - a.data.date.valueOf()

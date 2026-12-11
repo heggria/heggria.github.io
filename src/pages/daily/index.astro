@@ -20,7 +20,7 @@ const issues = (await getCollection('daily')).filter(dailyPublished).sort(dailyN
                 const desc = d.data.description_en || d.data.description
                 return (
                   <a class="archive-row daily-row" href={`/daily/${d.id}/`}>
-                    <time datetime={dateOnly(d.data.date)}>{formatDate(d.data.date, true)}</time>
+                    <time datetime={dateOnly(d.data.date, lang)}>{formatDate(d.data.date, true, lang)}</time>
                     <span>
                       <span class="archive-title" lang={!d.data.title_en && lang === 'zh' ? 'zh-CN' : undefined}>
                         {title}

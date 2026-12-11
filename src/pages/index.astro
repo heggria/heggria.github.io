@@ -129,7 +129,7 @@ const route: { city: string; note: string }[] = life.route ?? []
           const lang = postLang(post)
           return (
             <a href={postLink(post)}>
-              <time datetime={dateOnly(post.data.date)}>{formatDate(post.data.date)}</time>
+              <time datetime={dateOnly(post.data.date, lang)}>{formatDate(post.data.date, false, lang)}</time>
               <span class="cr-note-title">
                 {postDisplayTitle(post)}
                 {lang === 'zh' && <span class="lang-badge">中文</span>}

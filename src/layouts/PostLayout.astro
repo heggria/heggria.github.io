@@ -59,7 +59,7 @@ const pageTitle = englishTitle ? `${englishTitle} · Heggria` : `${title} · Heg
 const pageDesc = englishDescription || description
 const isZh = lang === 'zh'
 const htmlLang = isZh ? 'zh-CN' : 'en'
-const pubDate = dateOnly(date)
+const pubDate = dateOnly(date, lang)
 const postYear = Number(pubDate.slice(0, 4))
 const origin = siteOrigin(Astro.site)
 
@@ -102,7 +102,7 @@ const structuredData = !noindex
     <header class="article-header">
       <a class="back-link" href={back.href} data-pagefind-ignore lang={isZh ? 'en' : undefined}>← {back.label}</a>
       <div class="article-meta" data-pagefind-ignore lang={isZh ? 'en' : undefined}>
-        <time datetime={pubDate}>{formatDate(date)}</time>
+        <time datetime={pubDate}>{formatDate(date, false, lang)}</time>
         <span>{minutes} min read</span>
         {isZh && <span class="lang-badge" lang="zh-CN">中文</span>}
         {tags.slice(0, 3).map(tag => <span>{tag}</span>)}

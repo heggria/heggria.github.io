@@ -15,7 +15,7 @@ export async function GET(context: { site: URL }) {
       return {
         title,
         description: d.data.description_en || d.data.description,
-        pubDate: utcMidnightDate(d.data.date),
+        pubDate: utcMidnightDate(d.data.date, lang),
         link: `/daily/${d.id}/`,
       }
     }),

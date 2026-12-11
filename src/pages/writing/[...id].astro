@@ -53,7 +53,7 @@ const related: RelatedItem[] = isArchived
   : relatedPosts(post, allPosts, 2).map(p => ({
       href: postLink(p),
       title: postDisplayTitle(p),
-      date: dateOnly(p.data.date),
+      date: dateOnly(p.data.date, postLang(p)),
       description: postDisplayDescription(p),
       lang: postLang(p),
     }))
