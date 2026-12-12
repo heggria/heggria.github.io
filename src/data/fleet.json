@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_date": "2026-12-11",
+  "updated_date": "2026-12-12",
   "since": "2026-11-16",
   "scope": "personal-repos-only",
   "gate": {
@@ -14,12 +14,12 @@
     "agent_minutes_per_unit": 18
   },
   "dispatches": {
-    "runs": 251,
-    "codex": 130,
+    "runs": 253,
+    "codex": 131,
     "claude": 116
   },
   "sessions_14d": {
-    "total": 144,
+    "total": 139,
     "agent_spawned": 136
   },
   "daily_summary": [
