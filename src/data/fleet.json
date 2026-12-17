@@ -8,8 +8,8 @@
     "first_round_blocked": null,
     "findings_raised": null,
     "findings_real": null,
-    "batch_checks": 171,
-    "batch_check_pass": 0.871,
+    "batch_checks": 172,
+    "batch_check_pass": 0.872,
     "units_landed": 68,
     "agent_minutes_per_unit": null
   },
@@ -30,8 +30,8 @@
       "date": "2026-12-17",
       "batches": 10,
       "units": 5,
-      "checks_passed": 27,
-      "checks_total": 29
+      "checks_passed": 28,
+      "checks_total": 30
     },
     {
       "date": "2026-12-16",
@@ -81,8 +81,8 @@
       "week": "2026-W51",
       "batches": 95,
       "units": 45,
-      "checks_passed": 102,
-      "checks_total": 105
+      "checks_passed": 103,
+      "checks_total": 106
     },
     {
       "week": "2026-W50",
