@@ -8,7 +8,13 @@ import { published, rssOrder, formatDate, dateOnly, postLink, postLang, postDisp
 const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
+const publicMerges = (fleet as { org_public?: { merged_prs?: number | null } | null }).org_public?.merged_prs
 const pct = (x: number) => Math.round(x * 100)
+const ciStatus = ({ checks_passed: passed, checks_total: total }: { checks_passed: number; checks_total: number }) => {
+  if (total === 0) return { state: 'none', text: 'No CI runs' }
+  if (passed === total) return { state: 'passed', text: 'All checks passed' }
+  return { state: 'mixed', text: `${pct(passed / total)}% of CI runs passed` }
+}
 const spawnedShare = fleet.sessions_14d.total > 0 ? pct(fleet.sessions_14d.agent_spawned / fleet.sessions_14d.total) : 0
 const formatSince = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number)
@@ -40,21 +46,20 @@ const route: { city: string; note: string }[] = life.route ?? []
 
     <section class="board" aria-labelledby="board-title">
       <header class="board-head">
-        <h2 id="board-title"><span class="flap-word" data-flap>RECENT MERGES</span><small>Daily summary</small></h2>
+        <h2 id="board-title"><span class="flap-word" data-flap>RECENT ACTIVITY</span><small>Daily summary</small></h2>
         <span class="board-note">Updated {fleet.updated_date} · personal repos</span>
       </header>
-      <div class="board-table" role="table" aria-label="Daily merge summary">
-        <div class="board-row board-cols" role="row"><span role="columnheader">Date</span><span role="columnheader">Batches</span><span role="columnheader">Tasks</span><span role="columnheader">Checks</span><span role="columnheader">Status</span></div>
+      <div class="board-table" role="table" aria-label="Daily activity">
+        <div class="board-row board-cols" role="row"><span role="columnheader">Date</span><span role="columnheader">Agent runs</span><span role="columnheader">Merged PRs</span><span role="columnheader">CI runs</span><span role="columnheader">Status</span></div>
         {fleet.daily_summary.map((d) => {
-          const allPassed = d.checks_passed >= d.checks_total
-          const rate = d.checks_total > 0 ? pct(d.checks_passed / d.checks_total) : 100
+          const status = ciStatus(d)
           return (
-            <div class={`board-row ${allPassed ? 's-landed' : 's-dispatched'}`} role="row">
+            <div class="board-row" role="row">
               <span role="cell" class="mono" data-flap>{d.date}</span>
               <span role="cell" class="mono" data-flap>{String(d.batches).padStart(2, '0')}</span>
               <span role="cell" class="mono" data-flap>{String(d.units).padStart(2, '0')}</span>
-              <span role="cell" class={`mono gate ${allPassed ? 'gate-pass' : 'gate-mixed'}`}>{d.checks_passed}/{d.checks_total}</span>
-              <span role="cell" class="status"><i></i>{allPassed ? 'All checks passed' : `${rate}% passed on first try`}</span>
+              <span role="cell" class="mono">{d.checks_total ? `${d.checks_passed}/${d.checks_total}` : '—'}</span>
+              <span role="cell" class={`status ${status.state}`}><i></i>{status.text}</span>
             </div>
           )
         })}
@@ -66,25 +71,60 @@ const route: { city: string; note: string }[] = life.route ?? []
             {fleet.weekly_summary.map((w) => (
               <span class="board-week">
                 <b class="mono">{w.week}</b>
-                <span>{w.batches} batches · {w.units} tasks · {w.checks_passed}/{w.checks_total} checks</span>
+                <span>{w.batches} agent runs · {w.units} merged PRs</span>
+                <span>{ciStatus(w).text}{w.checks_total > 0 && ` (${w.checks_passed}/${w.checks_total})`}</span>
               </span>
             ))}
           </div>
         </div>
       )}
-      <p class="board-foot">Each batch carries finished tasks from personal repositories. Every task runs in its own branch, gets reviewed by a model from a different vendor, and merges only after checks pass. Aggregated by day and week.</p>
+      <p class="board-foot">These daily and weekly totals cover only my personal repos. I count tasks I send to coding agents, PRs merged to main, and completed CI runs triggered by pull requests.</p>
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
-      <div class="cr-label"><h2 id="gate-title">Recent <em>numbers</em></h2><small>Tracked since {since} · personal repos</small></div>
+      <div class="cr-label"><h2 id="gate-title">Recent <em>numbers</em></h2><small>Tracked since {since}</small></div>
       <div class="gate-grid">
-        <div><strong>{pct(g.first_round_blocked)}<sup>%</sup></strong><p>of changes get sent back on the first review by another model.</p><small>{g.reviews} cross-vendor reviews</small></div>
-        <div><strong>{pct(g.findings_real)}<sup>%</sup></strong><p>of review findings were real issues and got fixed before merge.</p><small>{g.findings_raised} review findings</small></div>
-        <div><strong>{pct(g.batch_check_pass)}<sup>%</sup></strong><p>of merge batches passed full verification on the first try.</p><small>{g.batch_checks} batch checks</small></div>
-        <div><strong>{g.units_landed}</strong><p>tasks landed on main, averaging {g.agent_minutes_per_unit} minutes of agent time each.</p><small>Only pings me for decisions</small></div>
-        <div><strong>{fleet.sessions_14d.total}</strong><p>agent sessions across personal repos in the last 14 days.</p><small>{fleet.sessions_14d.agent_spawned} ({spawnedShare}%) started by agents</small></div>
-        <div><strong>{fleet.dispatches.runs}</strong><p>structured task handoffs sent across different coding agents.</p><small>Codex {fleet.dispatches.codex} · Claude {fleet.dispatches.claude}</small></div>
+        {g.first_round_blocked != null && (
+          <div>
+            <strong>{pct(g.first_round_blocked)}<sup>%</sup></strong>
+            <p>of changes went back for fixes after the first review.</p>
+            {g.reviews != null && <small>{g.reviews} reviews</small>}
+          </div>
+        )}
+        {g.findings_real != null && (
+          <div>
+            <strong>{pct(g.findings_real)}<sup>%</sup></strong>
+            <p>of review findings were real issues.</p>
+            {g.findings_raised != null && <small>{g.findings_raised} review findings</small>}
+          </div>
+        )}
+        {g.batch_check_pass != null && (
+          <div>
+            <strong>{pct(g.batch_check_pass)}<sup>%</sup></strong>
+            <p>of CI runs passed.</p>
+            {g.batch_checks != null && <small>{g.batch_checks} CI runs</small>}
+          </div>
+        )}
+        {g.units_landed != null && (
+          <div>
+            <strong>{g.units_landed}</strong>
+            <p>pull requests merged to main.</p>
+            {g.agent_minutes_per_unit != null && <small>{g.agent_minutes_per_unit} minutes of agent time per PR on average</small>}
+          </div>
+        )}
+        <div><strong>{fleet.sessions_14d.total}</strong><p>sessions in the last 14 days.</p><small>{fleet.sessions_14d.agent_spawned} ({spawnedShare}%) started by agents</small></div>
+        <div><strong>{fleet.dispatches.runs}</strong><p>tasks handed off to coding agents.</p><small>Codex {fleet.dispatches.codex} · Claude {fleet.dispatches.claude}</small></div>
       </div>
+      {publicMerges != null && (
+        <div class="gate-public">
+          <strong>{publicMerges}</strong>
+          <div>
+            <p>pull requests merged into OpenDesign's public repos.</p>
+            <small>I count my PRs here separately from the personal repo totals above.</small>
+          </div>
+          <a href="https://github.com/nexu-io">OpenDesign on GitHub ↗</a>
+        </div>
+      )}
     </section>
 
     <section class="track" aria-labelledby="track-title">
@@ -187,19 +227,20 @@ const route: { city: string; note: string }[] = life.route ?? []
   .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 24px var(--mono); letter-spacing: 3px; color: #f2a65a }
   .board-head small { font: 14px 'DM Sans', 'PingFang SC', sans-serif; letter-spacing: 0; color: var(--board-muted) }
   .board-note { font: 12px var(--mono); color: var(--board-muted) }
-  .board-row { display: grid; grid-template-columns: 1.3fr .8fr .8fr .9fr 1.6fr; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
+  .board-table { display: grid; grid-template-columns: 1.3fr .8fr .8fr .9fr 1.6fr; column-gap: 14px }
+  .board-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
   .board-cols { font-size: 12px; color: var(--board-muted); border-top: 0 }
   .board-row .mono { font-size: 18px; letter-spacing: .5px; color: var(--board-text) }
-  .gate { font-size: 16px } .gate-pass { color: #b8d98a } .gate-mixed { color: #f2a65a } .gate-fail { color: #ff8a73 }
   .status { display: flex; align-items: center; gap: 10px; font-size: 14px }
-  .status i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0 }
-  .s-landed .status i { background: #b8d98a }
-  .s-dispatched .status i { background: #f2a65a }
+  .status i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--board-muted) }
+  .status.passed i { background: #b8d98a }
+  .status.mixed i { background: #f2a65a }
+  .status.none { color: var(--board-muted) }
   [data-flap] { display: inline-block; white-space: pre }
   .board-weeks { display: flex; align-items: baseline; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--board-line); font-size: 13px }
   .board-weeks-label { font: 12px var(--mono); color: var(--board-muted); text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0 }
-  .board-weeks-list { display: flex; flex-wrap: wrap; gap: 10px 22px }
-  .board-week { display: inline-flex; align-items: baseline; gap: 8px; color: var(--board-muted) }
+  .board-weeks-list { display: grid; gap: 10px }
+  .board-week { display: grid; grid-template-columns: max-content 16em auto; align-items: baseline; gap: 4px 16px; color: var(--board-muted) }
   .board-week b { color: #f2a65a; font-size: 12.5px; font-weight: 500 }
   .board-foot { margin-top: 18px; font-size: 13.5px; color: var(--board-muted); max-width: 780px; line-height: 1.85 }
 
@@ -209,11 +250,24 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-label small { font-size: 13px; color: var(--muted) }
   .cr-label a { margin-left: auto; font-size: 14px; color: var(--muted) }
   .gate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px }
-  .gate-grid > div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 220px }
-  .gate-grid strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
+  @media (min-width: 851px) {
+    .gate-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr) }
+  }
+  .gate-grid > div, .gate-public { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px }
+  .gate-grid > div { min-height: 220px }
+  .gate strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
   .gate-grid sup { font-size: 24px; margin-left: 4px; vertical-align: 24px }
-  .gate-grid p { font-size: 15px; line-height: 1.75; max-width: 300px }
-  .gate-grid small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
+  .gate p { font-size: 15px; line-height: 1.75 }
+  .gate-grid p { max-width: 300px }
+  .gate-grid small, .gate-public small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
+  .gate-public { margin-top: 14px }
+  .gate-public small { display: block; margin-top: 6px; line-height: 1.6 }
+  .gate-public a { font-size: 14px; color: var(--hi); white-space: nowrap }
+  .gate-public a:hover { text-decoration: underline }
+  @media (min-width: 851px) {
+    .gate-public { flex-direction: row; align-items: center; gap: 28px; padding-block: 24px }
+    .gate-public a { margin-left: auto }
+  }
 
   .track-line { list-style: none; padding: 30px 0 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); position: relative }
   .track-line::before { content: ''; position: absolute; left: 6px; right: 6px; top: 36px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px) }
@@ -268,7 +322,7 @@ const route: { city: string; note: string }[] = life.route ?? []
     .gate-grid { grid-template-columns: 1fr 1fr }
     .track-notes { grid-template-columns: 1fr 1fr }
     .cr-cards { grid-template-columns: 1fr }
-    .board-row { grid-template-columns: 1.2fr .7fr .7fr .8fr 1.4fr }
+    .board-table { grid-template-columns: 1.2fr .8fr .9fr .7fr 1.6fr; column-gap: 8px }
     .board-row .mono { font-size: 15px }
     .board-weeks { flex-direction: column; gap: 8px }
   }
@@ -291,15 +345,18 @@ const route: { city: string; note: string }[] = life.route ?? []
     .cr-lede { font-size: 16px }
     .board { padding: 22px 16px 16px; margin: 0 -4px }
     .board-head { flex-wrap: wrap; gap: 6px }
-    .board-head h2 { font-size: 18px; letter-spacing: 2px }
+    .board-head h2 { flex-wrap: wrap; gap: 4px 12px; font-size: 18px; letter-spacing: 2px }
     .board-note { display: none }
-    .board-row { grid-template-columns: 1fr 48px 48px 54px; gap: 10px }
+    .board-table { grid-template-columns: 1.5fr 1fr 1.1fr .8fr }
+    .board-row { row-gap: 8px }
     .board-row > :nth-child(5) { grid-column: 1 / -1; font-size: 12.5px; margin-top: -6px }
     .board-cols > :nth-child(5) { display: none }
     .board-row .mono { font-size: 14px }
+    .board-week { grid-template-columns: max-content auto; column-gap: 10px }
+    .board-week > :last-child { grid-column: 2 }
     .gate-grid { grid-template-columns: 1fr }
     .gate-grid > div { min-height: 0 }
-    .gate-grid strong { font-size: 52px }
+    .gate strong { font-size: 52px }
     .track-line { grid-template-columns: 1fr; gap: 18px; padding-left: 4px }
     .track-line::before { left: 10px; right: auto; top: 30px; bottom: 6px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 10px, transparent 10px 16px) }
     .track-line li { flex-direction: row; align-items: center }
