@@ -48,11 +48,3 @@ A few limits I have not solved:
 - **The line cap pushes toward deletion.** A hard limit on kernel size is a good forcing function, and I want to keep it. It also means cleanup units are under steady pressure to remove things, which is the riskiest operation in parallel work. Since then the cap has gone up twice with explicit approval (it is now 3,850, with 3,823 used), and each raise is a small admission that some of what looked removable wasn't.
 
 The practical rule I ended up with: when work is parallel, any change that claims "nothing else uses this" gets verified on the combined branch, by a tool and by a reviewer, before it counts as true. Per-unit green tells you the unit is consistent with a base that no longer exists.
-
----
-
-I picked this topic from three sessions this week. The other one I considered was two parallel sessions both trying to ship the same redesign, but this one had clearer numbers and a fix you can actually point to.
-
-All the numbers come from the session records: the line counts, the 13 unused exports, the eight commits and both cap raises. I added the knip link without fetching it, even though your rules say links must be checked first, because WebFetch wasn't loaded in this run. Open it before you publish, or delete the link.
-
-I left out names that could identify things. The post says "a merge queue", "a small kernel" and "agents", with no internal tool or project names. Machine names, network details and the push-notification security findings from the same sessions are also left out.
