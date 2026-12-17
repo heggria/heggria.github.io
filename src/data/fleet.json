@@ -8,30 +8,30 @@
     "first_round_blocked": null,
     "findings_raised": null,
     "findings_real": null,
-    "batch_checks": 168,
-    "batch_check_pass": 0.869,
-    "units_landed": 66,
+    "batch_checks": 171,
+    "batch_check_pass": 0.871,
+    "units_landed": 68,
     "agent_minutes_per_unit": null
   },
   "dispatches": {
-    "runs": 113,
-    "codex": 69,
-    "claude": 44
+    "runs": 115,
+    "codex": 70,
+    "claude": 45
   },
   "sessions_14d": {
     "total": 78,
     "agent_spawned": 77
   },
   "org_public": {
-    "merged_prs": 528
+    "merged_prs": 546
   },
   "daily_summary": [
     {
       "date": "2026-12-17",
-      "batches": 8,
-      "units": 3,
-      "checks_passed": 24,
-      "checks_total": 26
+      "batches": 10,
+      "units": 5,
+      "checks_passed": 27,
+      "checks_total": 29
     },
     {
       "date": "2026-12-16",
@@ -79,10 +79,10 @@
   "weekly_summary": [
     {
       "week": "2026-W51",
-      "batches": 93,
-      "units": 43,
-      "checks_passed": 99,
-      "checks_total": 102
+      "batches": 95,
+      "units": 45,
+      "checks_passed": 102,
+      "checks_total": 105
     },
     {
       "week": "2026-W50",
