@@ -24,10 +24,10 @@ const structuredData = {
 <BaseLayout title="taskflow · Declarative Agent Workflows · Heggria" description="Declarative workflow runtime for coding agents. Read about taskflow's design, interactive recompute model, source code, and current boundaries." structuredData={structuredData}>
   <div class="page-width project-case">
     <header class="page-heading"><p class="eyebrow">Personal project</p><h1>taskflow<span class="accent">.</span><br><em>Make the run inspectable.</em></h1><p>A declarative workflow runtime for coding agents. Write down steps, dependencies, and checks so a run can be inspected, resumed, or recomputed when inputs change.</p></header>
-    <div class="case-meta"><span>Personal OSS</span><span>TypeScript</span><span>MIT</span><span>v1.0</span></div>
+    <div class="case-meta"><span>Personal OSS</span><span>TypeScript</span><span>MIT</span><span>v1.0 · Complete, no longer maintained</span></div>
     <div class="case-layout">
       <div>
-        <h2>The problem I'm working on</h2>
+        <h2>Why I built it</h2>
         <p>When a multi-step agent run lives only inside chat history, basic questions get hard to answer: what did each step read? Where do you resume after a crash? If one requirement changes, which saved outputs are still valid?</p>
         <p>taskflow moves those answers into an explicit workflow graph and run ledger. The host starts the run while the runtime manages dependencies, phases, checks, and state, leaving verifiable evidence along the way.</p>
         <p>I care most about making the boundaries clear: what static checks can guarantee, which changes require a fresh model call, and which side effects should pause for human confirmation.</p>
@@ -40,7 +40,7 @@ const structuredData = {
         <div><dt>Before a run</dt><dd>Declare the graph, bind inputs, and check dependencies and constraints.</dd></div>
         <div><dt>During a run</dt><dd>Coordinate phases, record state, and keep verification checks and human approvals explicit.</dd></div>
         <div><dt>After a run</dt><dd>Trace where outputs came from, resume interrupted runs, and explain recompute scope.</dd></div>
-        <div><dt>Current boundaries</dt><dd>v1.0 ships a Control Plane with CLI, MCP, and a local WebUI. Transport uses Unix sockets (Windows named pipes are not officially supported yet), and path constraints are not an OS sandbox. The interactive diagram on this site is a standalone teaching model.</dd></div>
+        <div><dt>Current boundaries</dt><dd>v1.0 ships a Control Plane with CLI, MCP, and a local WebUI. Transport uses Unix sockets (Windows named pipes are not officially supported), and path constraints are not an OS sandbox. The interactive diagram on this site is a standalone teaching model.</dd></div>
       </dl>
     </div>
     <a class="case-next" href="/writing/recompute-case-study/">
@@ -50,7 +50,6 @@ const structuredData = {
     </a>
     <div class="lab-notes">
       <div><h2>Explore further</h2><p><a class="text-link" href="https://heggria.github.io/taskflow/">Documentation</a> · <a class="text-link" href="https://github.com/heggria/taskflow/tree/main/examples">Examples</a> · <a class="text-link" href="https://github.com/heggria/taskflow/releases">Releases</a></p></div>
-      <div><h2>Feedback</h2><p>If you hit an issue wiring up a host, checking dependencies, or resuming a run, open a reproducible case in <a class="text-link" href="https://github.com/heggria/taskflow/issues">GitHub Issues</a>.</p></div>
     </div>
   </div>
 </BaseLayout>

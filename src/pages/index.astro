@@ -3,12 +3,11 @@ import { getCollection } from 'astro:content'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import FleetScene from '../components/FleetScene.astro'
 import fleet from '../data/fleet.json'
-import life from '../data/life.json'
-import { published, rssOrder, formatDate, dateOnly, postLink, postLang, postDisplayTitle } from '../lib/posts'
+import { publicMerges, publicPRsUrl, since, updated } from '../lib/activity'
+import { published, rssOrder, formatDate, dateOnly, postLink, postLang } from '../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
-const publicMerges = (fleet as { org_public?: { merged_prs?: number | null } | null }).org_public?.merged_prs
 const pct = (x: number) => Math.round(x * 100)
 const ciStatus = ({ checks_passed: passed, checks_total: total }: { checks_passed: number; checks_total: number }) => {
   if (total === 0) return { state: 'none', text: 'No CI runs' }
@@ -16,42 +15,68 @@ const ciStatus = ({ checks_passed: passed, checks_total: total }: { checks_passe
   return { state: 'mixed', text: `${pct(passed / total)}% of CI runs passed` }
 }
 const spawnedShare = fleet.sessions_14d.total > 0 ? pct(fleet.sessions_14d.agent_spawned / fleet.sessions_14d.total) : 0
-const formatSince = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  if (!y || !m || !d) return iso
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
-}
-const since = fleet.since ? formatSince(fleet.since) : ''
-const stations = ['An idea', 'Small scope', 'Agent builds', 'Cross-review', 'Receipt', 'Batch', 'Merged to main']
-const lifeItems: { title: string; text: string; href?: string }[] = life.items
-const route: { city: string; note: string }[] = life.route ?? []
+const stations = ['Pick a task', 'New worktree', 'Agent writes code', 'Open a PR', 'CI runs', 'I decide', 'Merge']
 ---
-<BaseLayout title="Heggria · Writing code with AI teammates" description="Heggria, core developer at OpenDesign in Silicon Valley, CA. Writing production code together with AI coding agents, plus projects and engineering notes.">
+<BaseLayout>
   <div class="cr page-width">
     <section class="cr-hero" aria-labelledby="cr-title">
       <div class="cr-stage"><FleetScene blocked={g.first_round_blocked} /></div>
       <p class="cr-greet"><span data-greet>Hi there</span><span class="sep">·</span>Silicon Valley <span class="cr-clock" data-clock>--:--</span></p>
-      <h1 id="cr-title">I'm Heggria,<br><em>I write code with<br class="br-m"> my AI teammates.</em></h1>
-      <p class="cr-lede">I'm based in Silicon Valley, CA, and I'm one of the core developers at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>. Most days I build software together with a few AI agents: they write code and review each other's diffs, while I set boundaries, make the calls, and own what ships. This site holds the projects I build and the notes I write.</p>
+      <h1 id="cr-title">I'm Heggria.<br><em>I write code with<br>AI agents.</em></h1>
+      <p class="cr-lede">I'm a core developer at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>, an open-source AI design workspace.</p>
+      <nav class="cr-links" aria-label="Explore and contact">
+        <a href="/writing/">Writing</a>
+        <a href="/work/">Work</a>
+        <a href="https://github.com/heggria">GitHub</a>
+        <a href="https://x.com/heggriabu">X</a>
+        <a href="mailto:bshengtao@gmail.com">Email</a>
+      </nav>
       <div class="cr-crew-wrap">
         <p class="cr-crew-title">My teammates</p>
         <ul class="cr-crew">
-          <li><i></i><b>Claude Code</b><span>Writes code and reviews diffs</span></li>
-          <li><i></i><b>Codex</b><span>Writes the most, toughest on review</span></li>
-          <li><i></i><b>Antigravity</b><span>Helps coordinate the work</span></li>
-          <li class="human"><i></i><b>Me</b><span>Makes the calls, owns the result</span></li>
+          <li><i></i><b>Codex</b><span>Writes most of the code</span></li>
+          <li><i></i><b>Claude Code</b><span>Also writes code</span></li>
+          <li><i></i><b>Antigravity (Gemini)</b><span>Reviews and research</span></li>
+          <li class="human"><i></i><b>Me</b><span>I decide what ships</span></li>
         </ul>
+      </div>
+    </section>
+
+    <section class="cr-work" aria-labelledby="work-title">
+      <div class="cr-label"><h2 id="work-title">Selected <em>work</em></h2><a href="/work/">Projects &amp; repos ↗</a></div>
+      <div class="cr-cards">
+        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>Core developer</span><h3>OpenDesign</h3><p>A local-first AI design workspace with 110k+ stars on GitHub. It's where I spend most of my time.</p><small>Team project ↗</small></a>
+        <a class="cr-card tf" href="/work/taskflow/"><span>Personal project</span><h3>taskflow <sup>v1.0</sup></h3><p>I built taskflow to resume interrupted agent runs and rerun just the steps affected by a change. I no longer maintain it.</p><small>Case study &amp; source ↗</small></a>
+      </div>
+    </section>
+
+    <section class="cr-notes" aria-labelledby="notes-title">
+      <div class="cr-label"><h2 id="notes-title">Recent <em>writing</em></h2><a href="/writing/">All {posts.length} posts ↗</a></div>
+      <div class="cr-note-list">
+        {notes.map((post) => {
+          const lang = postLang(post)
+          return (
+            <a href={postLink(post)}>
+              <time datetime={dateOnly(post.data.date, lang)}>{formatDate(post.data.date, false, lang)}</time>
+              <span class="cr-note-title" lang={lang === 'zh' ? 'zh-CN' : undefined}>
+                {post.data.title}
+                {lang === 'zh' && <span class="lang-badge">中文</span>}
+              </span>
+              <i aria-hidden="true">↗</i>
+            </a>
+          )
+        })}
       </div>
     </section>
 
     <section class="board" aria-labelledby="board-title">
       <header class="board-head">
-        <h2 id="board-title"><span class="flap-word" data-flap>RECENT ACTIVITY</span><small>Daily summary</small></h2>
-        <span class="board-note">Updated {fleet.updated_date} · personal repos</span>
+        <h2 id="board-title"><span class="flap-word" data-flap>RECENT ACTIVITY</span><small>Personal repos</small></h2>
+        <span class="board-note">Updated {fleet.updated_date}</span>
       </header>
       <div class="board-table" role="table" aria-label="Daily activity">
         <div class="board-row board-cols" role="row"><span role="columnheader">Date</span><span role="columnheader">Agent runs</span><span role="columnheader">Merged PRs</span><span role="columnheader">CI runs</span><span role="columnheader">Status</span></div>
-        {fleet.daily_summary.map((d) => {
+        {fleet.daily_summary.slice(0, 3).map((d) => {
           const status = ciStatus(d)
           return (
             <div class="board-row" role="row">
@@ -64,21 +89,7 @@ const route: { city: string; note: string }[] = life.route ?? []
           )
         })}
       </div>
-      {fleet.weekly_summary.length > 0 && (
-        <div class="board-weeks" aria-label="Weekly totals">
-          <span class="board-weeks-label">Weekly</span>
-          <div class="board-weeks-list">
-            {fleet.weekly_summary.map((w) => (
-              <span class="board-week">
-                <b class="mono">{w.week}</b>
-                <span>{w.batches} agent runs · {w.units} merged PRs</span>
-                <span>{ciStatus(w).text}{w.checks_total > 0 && ` (${w.checks_passed}/${w.checks_total})`}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      <p class="board-foot">These daily and weekly totals cover only my personal repos. I count tasks I send to coding agents, PRs merged to main, and completed CI runs triggered by pull requests.</p>
+      <p class="board-foot">Last three active days. CI shows how many completed runs passed on pull requests.</p>
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
@@ -119,10 +130,10 @@ const route: { city: string; note: string }[] = life.route ?? []
         <div class="gate-public">
           <strong>{publicMerges}</strong>
           <div>
-            <p>pull requests merged into OpenDesign's public repos.</p>
-            <small>I count my PRs here separately from the personal repo totals above.</small>
+            <p>of my PRs merged into OpenDesign's public repos since {since}.</p>
+            <small>Updated {updated}. Counted separately from my personal repos.</small>
           </div>
-          <a href="https://github.com/nexu-io">OpenDesign on GitHub ↗</a>
+          <a href={publicPRsUrl}>Merged PRs · all time ↗</a>
         </div>
       )}
     </section>
@@ -134,60 +145,15 @@ const route: { city: string; note: string }[] = life.route ?? []
         <b class="track-train" aria-hidden="true"></b>
       </ol>
       <div class="track-notes">
-        <p><em>Isolated branches</em>Each task gets its own git worktree, so several agents can work in parallel without stepping on each other.</p>
-        <p><em>Cross-vendor checks</em>Automated checks run first, then a model from a different vendor reviews the diff. Passing runs leave a receipt tied to the commit.</p>
-        <p><em>Wake when needed</em>Pull requests, CI, reviews, and messages flow into one log so the right agent picks up when it is time to act.</p>
-        <p><em>Shared memory</em>Agents across my machines share one set of plain notes, each stamped with when it was verified and when it expires.</p>
+        <p>Each task gets its own Git worktree. That lets Codex and Claude Code work on different changes at the same time.</p>
+        <p>CI runs on the pull request. I use Antigravity mostly for code review and research.</p>
+        <p>I make the final call on whether to merge and take responsibility for what ships.</p>
       </div>
     </section>
 
-    <section class="cr-work" aria-labelledby="work-title">
-      <div class="cr-label"><h2 id="work-title">Selected <em>work</em></h2><a href="/work/">Projects &amp; repos ↗</a></div>
-      <div class="cr-cards">
-        <a class="cr-card od" href="https://github.com/nexu-io/open-design"><span>Core developer</span><h3>OpenDesign</h3><p>An open-source, local-first AI design workspace with 110k+ stars on GitHub. I'm one of its core developers and spend most of my time here.</p><small>Team project ↗</small></a>
-        <a class="cr-card tf" href="/work/taskflow/"><span>Personal project</span><h3>taskflow <sup>v1.0</sup></h3><p>Declarative workflows for coding agents. Inspect what each step depends on, resume after an interruption, and recompute only what changed.</p><small>Case study &amp; source ↗</small></a>
-      </div>
-    </section>
-
-    {lifeItems.length > 0 && (
-      <section class="cr-life" aria-labelledby="life-title">
-        <div class="cr-label"><h2 id="life-title">Outside of <em>work</em></h2></div>
-        {life.intro && <p class="life-intro">{life.intro}</p>}
-        {route.length > 0 && (
-          <ol class="life-route" aria-label="Cities I have lived in">
-            {route.map((r, i) => <li class={i === route.length - 1 ? 'now' : undefined}><i></i><b>{r.city}</b><span>{r.note}</span></li>)}
-          </ol>
-        )}
-        <div class="life-grid">{lifeItems.map((it) => it.href ? <a href={it.href}><h3>{it.title}</h3><p>{it.text}</p></a> : <div><h3>{it.title}</h3><p>{it.text}</p></div>)}</div>
-      </section>
-    )}
-
-    <section class="cr-notes" aria-labelledby="notes-title">
-      <div class="cr-label"><h2 id="notes-title">Recent <em>writing</em></h2><a href="/writing/">All {posts.length} posts ↗</a></div>
-      <div class="cr-note-list">
-        {notes.map((post) => {
-          const lang = postLang(post)
-          return (
-            <a href={postLink(post)}>
-              <time datetime={dateOnly(post.data.date, lang)}>{formatDate(post.data.date, false, lang)}</time>
-              <span class="cr-note-title">
-                {postDisplayTitle(post)}
-                {lang === 'zh' && <span class="lang-badge">中文</span>}
-              </span>
-              <i aria-hidden="true">↗</i>
-            </a>
-          )
-        })}
-      </div>
-    </section>
-
-    <section class="cr-contact">
-      <h2>Want to talk? <em>Say hi.</em></h2>
-      <p>If you also build with coding agents, have a question about a project, or just want to say hello, send me an email or find me on X.</p>
-      <div class="cr-contact-links">
-        <a href="mailto:bshengtao@gmail.com">bshengtao@gmail.com ↗</a>
-        <a href="https://x.com/heggriabu">@heggriabu on X ↗</a>
-      </div>
+    <section class="cr-life" aria-labelledby="life-title">
+      <div class="cr-label"><h2 id="life-title">Outside of <em>work</em></h2><a href="/about/">More about me ↗</a></div>
+      <p class="life-intro">I love taking road trips to places I've never been.</p>
     </section>
   </div>
 </BaseLayout>
@@ -197,7 +163,7 @@ const route: { city: string; note: string }[] = life.route ?? []
   .mono { font-family: var(--mono) }
   .cr a { color: inherit }
   .cr a:hover { color: var(--hi) }
-  .cr-hero { padding: 72px 0 56px; position: relative; min-height: 700px }
+  .cr-hero { padding: 56px 0 52px; position: relative }
   .cr-hero > :not(.cr-stage) { position: relative; z-index: 1 }
   .cr-stage { position: absolute; top: 20px; bottom: 0; right: calc(50% - 50vw); width: 60vw; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%) }
   .cr-greet { display: flex; align-items: baseline; gap: 10px; font-size: 15px; color: var(--muted) }
@@ -206,29 +172,30 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-clock { font-family: var(--mono); color: var(--hi) }
   .cr-hero h1 { font: 500 clamp(38px, 5vw, 72px)/1.18 var(--display); letter-spacing: -0.02em; margin: 34px 0 30px }
   .cr-hero h1 em { font-style: normal; color: var(--hi) }
-  .br-m { display: none }
-  .cr-lede { max-width: 600px; font-size: 18px; line-height: 1.9; color: var(--text); opacity: .86 }
+  .cr-lede { max-width: 490px; font-size: 18px; line-height: 1.9; color: var(--text); opacity: .86 }
   .cr-lede a { border-bottom: 1px solid var(--hi) }
-  .cr-crew-wrap { margin-top: 40px }
+  .cr-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 22px; font-weight: 500 }
+  .cr-links a { border-bottom: 1px solid var(--hi); padding-block: 4px }
+  .cr-crew-wrap { margin-top: 32px }
   .cr-crew-title { font-size: 13px; color: var(--muted); margin-bottom: 12px }
   .cr-crew { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px }
   .cr-crew li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); border-radius: 999px; padding: 9px 16px; font-size: 13.5px }
   .cr-crew i { --c: var(--hi); width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); animation: pulse 2.8s ease-in-out infinite }
-  .cr-crew li:nth-child(1) i { --c: var(--v-claude) }
-  .cr-crew li:nth-child(2) i { --c: var(--v-codex); animation-delay: .7s }
+  .cr-crew li:nth-child(1) i { --c: var(--v-codex) }
+  .cr-crew li:nth-child(2) i { --c: var(--v-claude); animation-delay: .7s }
   .cr-crew li:nth-child(3) i { --c: var(--v-ag); animation-delay: 1.4s }
   .cr-crew li.human i { --c: var(--v-me); animation: none }
   .cr-crew span { color: var(--muted) }
   @keyframes pulse { 50% { opacity: .4 } }
 
   /* the activity board stays a dark physical object in both themes */
-  .board { background: var(--board-bg); color: var(--board-text); border-radius: 18px; padding: 30px 32px 24px; box-shadow: 0 30px 70px -40px rgba(40, 20, 5, .55) }
+  .board { background: var(--board-bg); color: var(--board-text); border-radius: 18px; margin-top: 68px; padding: 24px 32px 20px; box-shadow: 0 30px 70px -40px rgba(40, 20, 5, .55) }
   .board-head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; gap: 12px }
   .board-head h2 { display: flex; align-items: baseline; gap: 16px; font: 600 24px var(--mono); letter-spacing: 3px; color: #f2a65a }
   .board-head small { font: 14px 'DM Sans', 'PingFang SC', sans-serif; letter-spacing: 0; color: var(--board-muted) }
   .board-note { font: 12px var(--mono); color: var(--board-muted) }
   .board-table { display: grid; grid-template-columns: 1.3fr .8fr .8fr .9fr 1.6fr; column-gap: 14px }
-  .board-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 13px 0; border-top: 1px solid var(--board-line) }
+  .board-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: 9px 0; border-top: 1px solid var(--board-line) }
   .board-cols { font-size: 12px; color: var(--board-muted); border-top: 0 }
   .board-row .mono { font-size: 18px; letter-spacing: .5px; color: var(--board-text) }
   .status { display: flex; align-items: center; gap: 10px; font-size: 14px }
@@ -237,13 +204,9 @@ const route: { city: string; note: string }[] = life.route ?? []
   .status.mixed i { background: #f2a65a }
   .status.none { color: var(--board-muted) }
   [data-flap] { display: inline-block; white-space: pre }
-  .board-weeks { display: flex; align-items: baseline; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--board-line); font-size: 13px }
-  .board-weeks-label { font: 12px var(--mono); color: var(--board-muted); text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0 }
-  .board-weeks-list { display: grid; gap: 10px }
-  .board-week { display: grid; grid-template-columns: max-content 16em auto; align-items: baseline; gap: 4px 16px; color: var(--board-muted) }
-  .board-week b { color: #f2a65a; font-size: 12.5px; font-weight: 500 }
   .board-foot { margin-top: 18px; font-size: 13.5px; color: var(--board-muted); max-width: 780px; line-height: 1.85 }
 
+  .cr-work .cr-label { margin-top: 24px }
   .cr-label { display: flex; align-items: baseline; gap: 22px; padding: 0 0 30px; margin-top: 110px }
   .cr-label h2 { font: 500 clamp(28px, 3vw, 38px)/1.2 var(--display); letter-spacing: -0.01em }
   .cr-label h2 em { font-style: normal; color: var(--hi) }
@@ -276,9 +239,8 @@ const route: { city: string; note: string }[] = life.route ?? []
   .track-line li:last-of-type i { background: var(--hi) }
   .track-train { position: absolute; top: 31px; left: 0; width: 46px; height: 12px; background: var(--hi2); border-radius: 6px; box-shadow: 0 0 18px var(--hi2); animation: run 9s cubic-bezier(.6,0,.4,1) infinite; z-index: 2 }
   @keyframes run { 0% { left: 0; opacity: 0 } 6% { opacity: 1 } 88% { opacity: 1 } 100% { left: calc(100% - 46px); opacity: 0 } }
-  .track-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; margin-top: 56px }
+  .track-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 36px }
   .track-notes p { font-size: 14.5px; color: var(--muted); line-height: 1.85 }
-  .track-notes em { display: block; font: 500 19px var(--display); font-style: normal; color: var(--text); margin-bottom: 8px }
 
   .cr-cards { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px }
   .cr-card { display: flex; flex-direction: column; gap: 14px; padding: 32px; min-height: 260px; border: 1px solid var(--line); border-radius: 18px; transition: transform .25s, border-color .25s, box-shadow .25s }
@@ -294,56 +256,38 @@ const route: { city: string; note: string }[] = life.route ?? []
   .cr-card.tf > span, .cr-card.tf small, .cr-card.tf p, .cr-card.tf h3 { color: var(--on-hi) }
 
   .life-intro { font-size: 17px; line-height: 1.9; max-width: 620px; margin: -8px 0 40px }
-  .life-route { list-style: none; padding: 0; margin: 0 0 44px; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; max-width: 860px }
-  .life-route::before { content: ''; position: absolute; left: 8px; right: 25%; top: 9px; height: 2px; background: repeating-linear-gradient(90deg, var(--hi) 0 8px, transparent 8px 14px); opacity: .55 }
-  .life-route li { position: relative; display: flex; flex-direction: column; gap: 6px }
-  .life-route i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--hi); background: var(--bg); margin-bottom: 12px }
-  .life-route li.now i { background: var(--hi); box-shadow: 0 0 0 6px var(--hi-soft) }
-  .life-route b { font: 500 30px/1.2 var(--display) }
-  .life-route span { font-size: 13px; color: var(--muted) }
-  .life-route li.now span { color: var(--hi) }
-  .life-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 860px }
-  .life-grid > * { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px }
-  .life-grid h3 { font: 500 20px var(--display); margin-bottom: 8px }
-  .life-grid p { font-size: 14.5px; color: var(--muted); line-height: 1.8 }
 
   .cr-note-list a { display: grid; grid-template-columns: 120px 1fr 20px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 16.5px; align-items: baseline }
   .cr-note-list time { font: 12px var(--mono); color: var(--muted); align-self: center }
   .cr-note-list i { font-style: normal; color: var(--muted) }
 
-  .cr-contact { margin-top: 110px; padding: 52px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px }
-  .cr-contact h2 { font: 500 clamp(28px, 3.2vw, 40px)/1.3 var(--display); margin-bottom: 18px }
-  .cr-contact h2 em { font-style: normal; color: var(--hi) }
-  .cr-contact > p { color: var(--muted); max-width: 640px; line-height: 1.85 }
-  .cr-contact-links { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 26px }
-  .cr-contact-links a { display: inline-block; font: 500 20px var(--display); border-bottom: 1px solid var(--hi); padding-bottom: 6px }
-
   @media (max-width: 850px) {
     .gate-grid { grid-template-columns: 1fr 1fr }
-    .track-notes { grid-template-columns: 1fr 1fr }
+    .track-notes { grid-template-columns: 1fr; gap: 16px }
     .cr-cards { grid-template-columns: 1fr }
     .board-table { grid-template-columns: 1.2fr .8fr .9fr .7fr 1.6fr; column-gap: 8px }
     .board-row .mono { font-size: 15px }
-    .board-weeks { flex-direction: column; gap: 8px }
   }
   /* iPad landscape and small laptops: give the copy its own column */
   @media (max-width: 1300px) and (min-width: 1101px) {
     .cr-stage { width: 52vw }
-    .cr-lede { max-width: 500px }
   }
   /* tablets and iPad portrait: stack the hero so the scene never sits under the copy */
   @media (max-width: 1100px) {
-    .cr-hero { min-height: 0; display: flex; flex-direction: column }
-    .cr-greet { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-crew-wrap { order: 4 }
+    .cr-hero { display: flex; flex-direction: column }
+    .cr-greet { order: 0 } .cr-hero h1 { order: 1; margin-bottom: 0 } .cr-lede { order: 3 } .cr-links { order: 4 } .cr-crew-wrap { order: 5 }
     .cr-stage { order: 2; position: relative; inset: auto; height: clamp(300px, 52vw, 460px); width: auto; margin: 0 -32px 18px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 82%, transparent) }
   }
   @media (max-width: 560px) {
-    .br-m { display: inline }
-    .cr-hero { padding: 40px 0 36px }
-    .cr-stage { height: 300px; margin: 0 -20px 18px }
+    .cr-hero { padding: 36px 0 24px }
+    .cr-hero h1 { font-size: min(38px, 10vw); margin: 22px 0 18px }
+    .cr-links { gap: 8px 18px; font-size: 15px; margin-top: 14px }
+    .cr-crew-wrap { margin-top: 24px }
+    .cr-crew li { padding: 8px 12px; gap: 8px; font-size: 13px }
+    .cr-crew i { flex-shrink: 0 }
     .cr-greet { font-size: 14px }
-    .cr-lede { font-size: 16px }
-    .board { padding: 22px 16px 16px; margin: 0 -4px }
+    .cr-lede { font-size: 16px; text-wrap: pretty }
+    .board { padding: 22px 16px 16px; margin: 48px 0 0 }
     .board-head { flex-wrap: wrap; gap: 6px }
     .board-head h2 { flex-wrap: wrap; gap: 4px 12px; font-size: 18px; letter-spacing: 2px }
     .board-note { display: none }
@@ -352,8 +296,6 @@ const route: { city: string; note: string }[] = life.route ?? []
     .board-row > :nth-child(5) { grid-column: 1 / -1; font-size: 12.5px; margin-top: -6px }
     .board-cols > :nth-child(5) { display: none }
     .board-row .mono { font-size: 14px }
-    .board-week { grid-template-columns: max-content auto; column-gap: 10px }
-    .board-week > :last-child { grid-column: 2 }
     .gate-grid { grid-template-columns: 1fr }
     .gate-grid > div { min-height: 0 }
     .gate strong { font-size: 52px }
@@ -361,23 +303,15 @@ const route: { city: string; note: string }[] = life.route ?? []
     .track-line::before { left: 10px; right: auto; top: 30px; bottom: 6px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 10px, transparent 10px 16px) }
     .track-line li { flex-direction: row; align-items: center }
     .track-train { display: none }
-    .track-notes { grid-template-columns: 1fr; gap: 22px; margin-top: 36px }
     .cr-label { flex-wrap: wrap; gap: 8px 16px; margin-top: 72px }
     .cr-label a { margin-left: 0 }
     .cr-card h3 { font-size: 36px }
     .cr-note-list a { grid-template-columns: 1fr 16px; gap: 6px 12px }
     .cr-note-list time { grid-column: 1 / -1 }
-    .cr-contact { padding: 30px 22px; border-radius: 18px }
     .life-intro { font-size: 16px }
-    .life-route b { font-size: 24px }
-    /* Four cities no longer fit side by side on phones: stack the route vertically. */
-    .life-route { grid-template-columns: 1fr; gap: 22px }
-    .life-route::before { left: 9px; right: auto; top: 10px; bottom: 30px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--hi) 0 8px, transparent 8px 14px) }
-    .life-route li { display: grid; grid-template-columns: 20px auto 1fr; column-gap: 16px; align-items: center }
-    .life-route i { margin-bottom: 0 }
-    .life-grid { grid-template-columns: 1fr; gap: 10px }
-    .life-grid > * { padding: 18px 20px }
   }
+  @media (max-width: 560px), (prefers-reduced-motion: reduce) { .cr-stage { display: none } }
+  @media (min-width: 561px) and (max-width: 1100px) and (prefers-reduced-motion: reduce) { .cr-hero h1 { margin-bottom: 24px } }
   @media (prefers-reduced-motion: reduce) { .track-train, .cr-crew i { animation: none } }
 </style>
 

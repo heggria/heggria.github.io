@@ -49,7 +49,7 @@ Brief:
   <text x="244" y="194" font-size="12" fill="#f2ece4" class="mono">Literal blocklist</text>
   <text x="244" y="214" font-size="12" fill="#b0a89f">Tokens, IPs, paths</text>
 
-  <!-- Node 3: SHA-256 Lock Receipt -->
+  <!-- Node 3: SHA-256 lock -->
   <rect x="424" y="144" width="124" height="92" rx="10" fill="#27221d" stroke="#635d58" stroke-width="1.5"/>
   <text x="440" y="176" font-size="14" font-weight="600" fill="#f2ece4">Lock receipt</text>
   <text x="440" y="198" font-size="12" fill="#b0a89f" class="mono">SHA-256 hash</text>

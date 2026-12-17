@@ -6,7 +6,7 @@ const { blocked } = Astro.props
 ---
 <div class="fleet-scene" data-blocked={blocked} aria-hidden="true">
   <canvas></canvas>
-  <span class="fleet-tag" data-tag="gate">Cross-review gate</span>
+  <span class="fleet-tag" data-tag="gate">PR checks</span>
   <span class="fleet-tag main" data-tag="main">Merged to main</span>
   <div class="fleet-legend">
     <span><i style="--c:var(--v-claude)"></i>Claude Code</span>
@@ -27,7 +27,6 @@ const { blocked } = Astro.props
   .fleet-legend { position: absolute; right: 4vw; bottom: 18px; display: flex; gap: 18px; font: 12px 'DM Sans', 'PingFang SC', sans-serif; color: var(--muted) }
   .fleet-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); margin-right: 8px; vertical-align: 1px }
   @media (max-width: 1100px) { .fleet-legend { bottom: 14% } }
-  @media (max-width: 560px) { .fleet-legend, .fleet-tag[data-tag='gate'] { display: none } }
 </style>
 
 <script>
@@ -38,10 +37,16 @@ const { blocked } = Astro.props
     const startDeferred = () => {
       void import('../lib/fleet-scene').then(({ startFleetScene }) => startFleetScene(root, canvas))
     }
-    if ('requestIdleCallback' in window) {
-      ;(window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(startDeferred, { timeout: 400 })
-    } else {
-      setTimeout(startDeferred, 120)
-    }
+    // Wait for the scene to become visible before loading Three.js.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(startDeferred, { timeout: 400 })
+      } else {
+        setTimeout(startDeferred, 120)
+      }
+    })
+    observer.observe(root)
   }
 </script>
