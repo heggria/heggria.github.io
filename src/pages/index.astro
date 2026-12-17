@@ -8,6 +8,7 @@ import { published, rssOrder, formatDate, dateOnly, postLink, postLang, postDisp
 const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const notes = posts.slice(0, 4)
 const g = fleet.gate
+const publicMerges = (fleet as { org_public?: { merged_prs?: number | null } | null }).org_public?.merged_prs
 const pct = (x: number) => Math.round(x * 100)
 const ciStatus = ({ checks_passed: passed, checks_total: total }: { checks_passed: number; checks_total: number }) => {
   if (total === 0) return { state: 'none', text: 'No CI runs' }
@@ -81,7 +82,7 @@ const route: { city: string; note: string }[] = life.route ?? []
     </section>
 
     <section class="gate" aria-labelledby="gate-title">
-      <div class="cr-label"><h2 id="gate-title">Recent <em>numbers</em></h2><small>Tracked since {since} · personal repos</small></div>
+      <div class="cr-label"><h2 id="gate-title">Recent <em>numbers</em></h2><small>Tracked since {since}</small></div>
       <div class="gate-grid">
         {g.first_round_blocked != null && (
           <div>
@@ -114,6 +115,16 @@ const route: { city: string; note: string }[] = life.route ?? []
         <div><strong>{fleet.sessions_14d.total}</strong><p>sessions in the last 14 days.</p><small>{fleet.sessions_14d.agent_spawned} ({spawnedShare}%) started by agents</small></div>
         <div><strong>{fleet.dispatches.runs}</strong><p>tasks handed off to coding agents.</p><small>Codex {fleet.dispatches.codex} · Claude {fleet.dispatches.claude}</small></div>
       </div>
+      {publicMerges != null && (
+        <div class="gate-public">
+          <strong>{publicMerges}</strong>
+          <div>
+            <p>pull requests merged into OpenDesign's public repos.</p>
+            <small>I count my PRs here separately from the personal repo totals above.</small>
+          </div>
+          <a href="https://github.com/nexu-io">OpenDesign on GitHub ↗</a>
+        </div>
+      )}
     </section>
 
     <section class="track" aria-labelledby="track-title">
@@ -242,11 +253,21 @@ const route: { city: string; note: string }[] = life.route ?? []
   @media (min-width: 851px) {
     .gate-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr) }
   }
-  .gate-grid > div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 220px }
-  .gate-grid strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
+  .gate-grid > div, .gate-public { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 12px }
+  .gate-grid > div { min-height: 220px }
+  .gate strong { font: 500 60px/1 var(--display); letter-spacing: -1px; color: var(--hi) }
   .gate-grid sup { font-size: 24px; margin-left: 4px; vertical-align: 24px }
-  .gate-grid p { font-size: 15px; line-height: 1.75; max-width: 300px }
-  .gate-grid small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
+  .gate p { font-size: 15px; line-height: 1.75 }
+  .gate-grid p { max-width: 300px }
+  .gate-grid small, .gate-public small { margin-top: auto; font-size: 12.5px; color: var(--muted) }
+  .gate-public { margin-top: 14px }
+  .gate-public small { display: block; margin-top: 6px; line-height: 1.6 }
+  .gate-public a { font-size: 14px; color: var(--hi); white-space: nowrap }
+  .gate-public a:hover { text-decoration: underline }
+  @media (min-width: 851px) {
+    .gate-public { flex-direction: row; align-items: center; gap: 28px; padding-block: 24px }
+    .gate-public a { margin-left: auto }
+  }
 
   .track-line { list-style: none; padding: 30px 0 0; margin: 0; display: grid; grid-template-columns: repeat(7, 1fr); position: relative }
   .track-line::before { content: ''; position: absolute; left: 6px; right: 6px; top: 36px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 16px) }
@@ -335,7 +356,7 @@ const route: { city: string; note: string }[] = life.route ?? []
     .board-week > :last-child { grid-column: 2 }
     .gate-grid { grid-template-columns: 1fr }
     .gate-grid > div { min-height: 0 }
-    .gate-grid strong { font-size: 52px }
+    .gate strong { font-size: 52px }
     .track-line { grid-template-columns: 1fr; gap: 18px; padding-left: 4px }
     .track-line::before { left: 10px; right: auto; top: 30px; bottom: 6px; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 10px, transparent 10px 16px) }
     .track-line li { flex-direction: row; align-items: center }
