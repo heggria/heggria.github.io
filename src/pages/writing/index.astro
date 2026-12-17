@@ -1,18 +1,18 @@
 ---
 import { getCollection } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { published, rssOrder, yearOf, formatDate, dateOnly, readingMinutes, postLink, postLang, postDisplayTitle } from '../../lib/posts'
+import { published, rssOrder, yearOf, formatDate, dateOnly, readingMinutes, postLink, postLang } from '../../lib/posts'
 const posts = (await getCollection('posts')).filter(published).sort(rssOrder)
 const years = [...new Set(posts.map(yearOf))]
 ---
 <BaseLayout title="Writing · Heggria" description="Notes on working with AI coding agents, developer tools, and earlier frontend engineering.">
   <div class="page-width writing-page">
-    <header class="page-heading"><p class="eyebrow">Writing · Since 2022</p><h1>Notes &amp; <em>essays.</em></h1><p>Writing since 2022. Recent posts cover working with AI coding agents and engineering boundaries; earlier frontend notes are kept intact in their original Chinese without rewrites.</p></header>
+    <header class="page-heading"><p class="eyebrow">Writing · Since 2022</p><h1>Notes &amp; <em>essays.</em></h1><p>I write about coding with AI agents. Most of my older frontend notes are in Chinese. For AI news, see <a class="text-link" href="/daily/">AI Daily ↗</a>.</p></header>
     <a class="writing-featured" href="/writing/cross-vendor-blind-code-review/">
       <span class="eyebrow">Featured essay<br>2026.12</span>
       <div>
         <h2>58% first-pass rejections, 83% real bugs: cross-vendor blind code review in practice <span aria-hidden="true">↗</span></h2>
-        <p>Why I strip the author's explanation before sending an agent's diff to a model from a different vendor, and what 257 real reviews showed.</p>
+        <p>In December 2026, I wrote about an experiment with 257 reviews. What did a second model catch when it saw the diff without the author's explanation?</p>
       </div>
     </a>
     <div class="archive-tools">
@@ -28,17 +28,13 @@ const years = [...new Set(posts.map(yearOf))]
           <div>
             {posts.filter(p => yearOf(p) === year).map(post => {
               const lang = postLang(post)
-              const displayTitle = postDisplayTitle(post)
               const searchBlob = `${post.data.title} ${post.data.title_en || ''} ${post.data.description || ''} ${post.data.description_en || ''} ${post.data.tags.join(' ')}`.toLowerCase()
               return (
                 <a class="archive-row" href={postLink(post)} data-year={year} data-lang={lang} data-search={searchBlob}>
                   <time datetime={dateOnly(post.data.date, lang)}>{formatDate(post.data.date, true, lang)}</time>
-                  <span>
-                    <span class="archive-title" lang={!post.data.title_en && lang === 'zh' ? 'zh-CN' : undefined}>
-                      {displayTitle}
-                      {lang === 'zh' && <span class="lang-badge">中文</span>}
-                    </span>
-                    {post.data.title_en && <small class="archive-sub" lang="zh-CN">{post.data.title}</small>}
+                  <span class="archive-title" lang={lang === 'zh' ? 'zh-CN' : undefined}>
+                    {post.data.title}
+                    {lang === 'zh' && <span class="lang-badge">中文</span>}
                   </span>
                   <span class="archive-duration">{readingMinutes(post.body)} min</span>
                   <span aria-hidden="true">↗</span>

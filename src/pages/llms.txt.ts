@@ -41,7 +41,7 @@ export async function GET(context: APIContext) {
     '## Projects',
     '',
     `- [OpenDesign](https://github.com/nexu-io/open-design): Open-source, local-first AI design workspace (110k+ GitHub stars). Heggria is one of its core developers.`,
-    `- [taskflow v1.0](${origin}work/taskflow/): Declarative workflow runtime for coding agents (TypeScript, MIT). Explicit step graphs, typed effects, resume, replay, and incremental recompute across six agent hosts. [Documentation](${origin}taskflow/) | [Source](https://github.com/heggria/taskflow) | [Interactive Lab](${origin}lab/)`,
+    `- [taskflow v1.0](${origin}work/taskflow/): Declarative workflow runtime for coding agents (TypeScript, MIT). No longer maintained. Explicit step graphs, typed effects, resume, replay, and incremental recompute across six agent hosts. [Documentation](${origin}taskflow/) | [Source](https://github.com/heggria/taskflow) | [Interactive Lab](${origin}lab/)`,
     '',
     '## Flagship Essays (English)',
     '',

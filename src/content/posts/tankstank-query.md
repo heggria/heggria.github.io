@@ -72,7 +72,7 @@ TanStack Query 在解决了 `useEffect` 的问题的同时，还带来了：
 
 ### query-key-factory
 
-[Query Key Factory | TanStack Query Docs](https://tanstack.com/query/v4/docs/community/lukemorales-query-key-factory)
+Query Key Factory | TanStack Query Docs
 
 这个库用来管理 query 的 key，我们在编写 query 的时候，会发现大量离散或者可读性差的 key group，这时候我们可以引入这个库来统一管理这些 key。
 

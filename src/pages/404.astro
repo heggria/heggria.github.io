@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
-<BaseLayout title="Page not found · Heggria" description="There is no page at this address.">
+<BaseLayout title="Page not found · Heggria" description="There is no page at this address." canonical={new URL('/404.html', Astro.site).href} noindex>
   <div class="page-width not-found">
     <p class="eyebrow">404</p>
     <h1>Page <em>not found.</em></h1>

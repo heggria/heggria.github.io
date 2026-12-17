@@ -27,10 +27,10 @@ Mac 到手后激活、登录 Apple id，进入桌面，打开 Safari，安装以
 
 - [Chrome](https://www.google.cn/intl/zh-CN/chrome/)：登录 Google 账号同步
 - [Edge](https://www.microsoft.com/zh-cn/edge?form=MA13FJ&a807)：登录 Microsoft 帐户同步，开启 Bing
-- [Clash for windows](https://github.com/Fndroid/clash_for_windows_pkg/releases) [github.com](https://github.com/Fndroid/clash_for_windows_pkg/releases/download/0.20.36/Clash.for.Windows-0.20.36-arm64.dmg)：自行搜索了解
+- Clash for windows（github.com）：自行搜索了解
 - [VSCode](https://code.visualstudio.com/)：拖放到应用程序里面，登录 Github 帐户同步
 - [Figma](https://www.figma.com/downloads/)：注意登录的账号
-- [Motrix](https://motrix.app/download)：用来下载东西，配合[脚本](https://greasyfork.org/zh-CN/scripts/465078-tt%E5%8A%A9%E6%89%8B-%E7%99%BE%E5%BA%A6%E7%BD%91%E7%9B%98%E5%B7%A5%E5%85%B7%E7%AE%B1%E7%9B%B4%E9%93%BE%E8%A7%A3%E6%9E%90-%E6%8C%81%E7%BB%AD%E6%9B%B4%E6%96%B0)使用
+- [Motrix](https://motrix.app/download)：用来下载东西，配合脚本使用
 - [Cisco AnyConnect Secure Mobility Client](https://sysin.org/blog/cisco-anyconnect-4/)：有些公司会要用
 - iHosts：改 host 工具
 

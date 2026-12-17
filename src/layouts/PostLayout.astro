@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro'
 import { dateOnly, formatDate } from '../lib/posts'
-import { siteOrigin } from '../lib/site'
+import { rssFeed, siteOrigin } from '../lib/site'
 
 export interface RelatedItem {
   href: string
@@ -171,7 +171,7 @@ const structuredData = !noindex
       <a href={back.href}>← {back.footer ?? back.label}</a>
       <span class="article-footer-links">
         <a href="https://x.com/heggriabu">Follow on X ↗</a>
-        <a href="/rss.xml">RSS</a>
+        <a href={rssFeed(Astro.url.pathname).href}>RSS</a>
         <a href="mailto:bshengtao@gmail.com">Spot an issue? Email ↗</a>
       </span>
     </footer>

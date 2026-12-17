@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { publicMerges, publicPRsUrl, since, updated } from '../lib/activity'
 import repositories from '../data/repositories.json'
 import { siteOrigin } from '../lib/site'
 
 const descriptions: Record<string, string> = {
-  'heggria.github.io': 'The site you are reading now. Daily and weekly activity on the home page comes from personal repo summaries.',
+  'heggria.github.io': 'This site, built with Astro.',
   heggria: 'My GitHub profile, refreshed automatically with recent public releases and writing.',
 }
 const sites = repositories.filter(r => !r.archived && !r.fork && r.name !== 'taskflow')
@@ -23,12 +24,31 @@ const structuredData = {
 ---
 <BaseLayout title="Work & Projects · Heggria" description="Projects by Heggria: core developer at OpenDesign and creator of taskflow." structuredData={structuredData}>
   <div class="page-width">
-    <header class="page-heading"><p class="eyebrow">Work</p><h1>What I'm <em>building.</em></h1><p>Most of my time goes into OpenDesign. Outside of that, I build and maintain my open-source project taskflow. On both sides, I write code alongside a few AI teammates who review each other's changes before anything lands.</p></header>
+    <header class="page-heading">
+      <p class="eyebrow">Work</p>
+      <h1>Selected <em>projects.</em></h1>
+    </header>
     <div class="ws-grid">
-      <a class="ws-card" href="https://github.com/nexu-io/open-design"><span class="eyebrow">Core developer</span><h2>OpenDesign <span aria-hidden="true">↗</span></h2><p>An open-source, local-first AI design workspace with 110k+ stars on GitHub. I'm one of its core developers and spend most of my time here.</p><small>Team project · nexu-io/open-design</small></a>
-      <a class="ws-card tf" href="/work/taskflow/"><span class="eyebrow">Personal project</span><h2>taskflow <sup>v1.0</sup></h2><p>Declarative workflows for coding agents: see what each step depends on, resume after a stop, and recompute only what changed. v1.0 adds a control plane with CLI, MCP, and a local web UI.</p><small>Case study &amp; source ↗</small></a>
+      <article class="ws-card">
+        <span class="eyebrow">Core developer</span>
+        <h2><a href="https://github.com/nexu-io/open-design">OpenDesign <span aria-hidden="true">↗</span></a></h2>
+        <p>OpenDesign is an open-source, local-first AI design workspace with 110k+ stars on GitHub.</p>
+        {publicMerges != null && (
+          <>
+            <p>Since {since}, {publicMerges} of my PRs have been merged into OpenDesign's public repos.</p>
+            <small>Updated {updated}</small>
+          </>
+        )}
+        <a class="text-link" href={publicPRsUrl}>My merged PRs on GitHub · all time ↗</a>
+      </article>
+      <a class="ws-card tf" href="/work/taskflow/">
+        <span class="eyebrow">Personal project</span>
+        <h2>taskflow <sup>v1.0</sup></h2>
+        <p>I built taskflow to track dependencies in coding agent workflows. It can resume a run after an interruption and rerun only the steps affected by a change.</p>
+        <p>v1.0 is complete. I no longer maintain it.</p>
+        <small>Case study &amp; source ↗</small>
+      </a>
     </div>
     <section class="work-group"><h2>This site and profile</h2>{sites.map(r => <div class="repo-archive-row"><a href={r.url}>{r.name} ↗</a><span>{descriptions[r.name] ?? r.description}</span></div>)}</section>
-    <p class="repo-note">{repositories.length} public repositories, cleaned up on 2026-12-01. <a href="https://github.com/heggria?tab=repositories">See the latest on GitHub ↗</a></p>
   </div>
 </BaseLayout>

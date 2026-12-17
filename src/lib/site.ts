@@ -24,6 +24,12 @@ export const TWITTER_HANDLE = '@heggriabu'
 export const GSC_VERIFICATION = 'iBm6KBJfiBJLOmW6jAtJCJlCbTiP7W9PhrDW6afMltw'
 export const INDEXNOW_KEY = '5b69f44d84d92c3dcda7b4d9a1acc50e'
 
+export function rssFeed(path: string) {
+  return path.startsWith('/daily/')
+    ? { title: 'Heggria · AI Daily', href: '/daily/rss.xml' }
+    : { title: 'Heggria · Writing', href: '/rss.xml' }
+}
+
 export function siteOrigin(site?: URL): string {
   return new URL('/', site ?? 'https://heggria.github.io').href
 }

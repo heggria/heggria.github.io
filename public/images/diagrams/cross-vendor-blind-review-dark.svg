@@ -61,9 +61,9 @@ Brief:
   <text x="600" y="192" font-size="12" fill="#f2ece4" class="mono">Model B (other vendor)</text>
   <text x="600" y="216" font-size="12" fill="#b0a89f">Reads raw diff + 7 rules</text>
 
-  <!-- Node 4: Receipt (L2) -->
+  <!-- Node 4: Sign-off (L2) -->
   <rect x="832" y="140" width="96" height="96" rx="10" fill="#211c18" stroke="#635d58" stroke-width="1.5"/>
-  <text x="848" y="172" font-size="15" font-weight="600" fill="#f2ece4">Receipt</text>
+  <text x="848" y="172" font-size="15" font-weight="600" fill="#f2ece4">Sign-off</text>
   <text x="848" y="196" font-size="12" fill="#b0a89f" class="mono">commit</text>
   <text x="848" y="216" font-size="12" fill="#b0a89f" class="mono">bound</text>
 

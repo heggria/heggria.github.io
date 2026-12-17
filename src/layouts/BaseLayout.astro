@@ -6,9 +6,8 @@ import '@fontsource/dm-sans/latin-600.css'
 import '@fontsource/dm-sans/latin-700.css'
 import '../styles/global.css'
 import '../styles/site.css'
-import { getCollection } from 'astro:content'
 import StructuredData, { type ArticleSchema, type BreadcrumbItem, type SoftwareSchema } from '../components/StructuredData.astro'
-import { AUTHOR_NAME, GSC_VERIFICATION, SITE_NAME, TWITTER_HANDLE, siteOrigin } from '../lib/site'
+import { AUTHOR_NAME, GSC_VERIFICATION, SITE_NAME, TWITTER_HANDLE, rssFeed, siteOrigin } from '../lib/site'
 
 interface Props {
   title?: string
@@ -35,12 +34,12 @@ const defaultCanonical = new URL(Astro.url.pathname, origin).href
 const defaultImage = new URL('/og.png', origin).href
 
 const {
-  title = 'Heggria · Writing code with AI teammates',
-  description = 'Heggria, core developer at OpenDesign in Silicon Valley, CA. I write code together with AI teammates. Projects, experiments, and engineering notes.',
+  title = 'Heggria · Writing code with AI agents',
+  description = 'Heggria, core developer at OpenDesign in Silicon Valley, CA. I write code with AI agents. Projects, experiments, and engineering notes.',
   canonical = defaultCanonical,
   type = 'website',
   image = defaultImage,
-  imageAlt = 'Heggria in Silicon Valley, writing code with AI teammates, alongside a diagram of parallel branches merging into main.',
+  imageAlt = 'Heggria in Silicon Valley, writing code with AI agents, alongside a diagram of parallel branches merging into main.',
   noindex = false,
   redirectTo,
   htmlLang = 'en',
@@ -53,7 +52,7 @@ const {
 const path = Astro.url.pathname
 const ogUrl = canonical ?? defaultCanonical
 const ogLocale = htmlLang === 'zh-CN' ? 'zh_CN' : 'en_US'
-const hasDaily = (await getCollection('daily')).some(d => !d.data.draft && d.data.date <= new Date())
+const feed = rssFeed(path)
 const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
 ---
 <!doctype html>
@@ -83,7 +82,7 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
     )}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/avatar.jpg" type="image/jpeg" />
-    <link rel="alternate" type="application/rss+xml" title="Heggria · Writing" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />
     <link rel="alternate" type="text/plain" title="LLMs Index" href="/llms.txt" />
     {markdownAlternate && <link rel="alternate" type="text/markdown" title="Markdown" href={markdownAlternate} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -111,9 +110,7 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
       <a class="wordmark" href="/" aria-label="Heggria home"><span class="wordmark-symbol" aria-hidden="true">h<span>·</span></span><span class="wordmark-name">HEGGRIA</span></a>
       <nav aria-label="Main navigation">
         <a href="/work/" aria-current={path.startsWith('/work') ? 'page' : undefined}>Work</a>
-        <a href="/lab/" aria-current={path.startsWith('/lab') ? 'page' : undefined}>Lab</a>
         <a href="/writing/" aria-current={path.startsWith('/writing') ? 'page' : undefined}>Writing</a>
-        {hasDaily && <a href="/daily/" aria-current={path.startsWith('/daily') ? 'page' : undefined}>Daily</a>}
         <a href="/about/" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
       </nav>
       <div class="header-actions">
@@ -124,7 +121,7 @@ const chromeLang = htmlLang === 'zh-CN' ? 'en' : undefined
     <main id="content"><slot /></main>
     <footer class="site-footer" data-pagefind-ignore lang={chromeLang}>
       <a href="/" class="footer-name">Heggria<span>Silicon Valley · OpenDesign</span></a>
-      <div><a href="https://x.com/heggriabu">X</a><a href="https://github.com/heggria">GitHub</a><a href="/rss.xml">RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
+      <div><a href="https://x.com/heggriabu">X</a><a href="https://github.com/heggria">GitHub</a><a href={feed.href}>RSS</a><a href="mailto:bshengtao@gmail.com">Email</a></div>
       <span class="copyright">2022–{new Date().getFullYear()}</span>
     </footer>
     <script>

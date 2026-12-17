@@ -1,24 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
-<BaseLayout title="About Heggria · Developer in Silicon Valley" description="Core developer at OpenDesign in Silicon Valley, writing code with AI teammates and building taskflow.">
+<BaseLayout title="About Heggria · Developer in Silicon Valley" description="Core developer at OpenDesign in Silicon Valley, writing code with AI agents.">
   <div class="page-width about-page">
-    <header class="page-heading"><p class="eyebrow">About</p><h1>Hi, I'm <em>Heggria</em>.</h1><p>Writing software in Silicon Valley. Core developer at OpenDesign, working every day alongside a few AI teammates.</p></header>
+    <header class="page-heading"><p class="eyebrow">About</p><h1>Hi, I'm <em>Heggria</em>.</h1><p>I'm a core developer at <a class="text-link" href="https://github.com/nexu-io/open-design">OpenDesign</a>. I live in Silicon Valley and write code with AI agents.</p></header>
     <div class="about-columns">
       <figure class="about-portrait">
         <img class="about-avatar" src="/avatar.jpg" alt="Heggria's avatar, the protagonist of a galgame I used to love" width="240" height="240" />
         <figcaption><span>HEGGRIA</span><span>SILICON VALLEY</span></figcaption>
       </figure>
       <div class="about-text">
-        <p>I'm one of the core developers at <a href="https://github.com/nexu-io/open-design">OpenDesign</a>, writing mostly TypeScript, Go, and Python.</p>
-        <p>Over the last two years my daily workflow changed a lot. Now I write most code with a small team of AI agents: they work in parallel and review each other's diffs, while I make the final calls and own what ships. I don't trust "looks fine" until automated checks pass and a second model has read the diff.</p>
-        <p>On my own time, I maintain <a href="/work/taskflow/">taskflow</a>, an open-source workflow runtime for coding agents. The goal is simple: make multi-step runs inspectable, resumable after an interruption, and clear about which outputs need to be recomputed when inputs change.</p>
+        <p>I mostly write TypeScript, Go, and Python. Each task gets its own Git worktree. Codex writes most of the code, and I use Claude Code too.</p>
+        <p>CI runs on pull requests. I use Antigravity (Gemini) mainly for code review and research. I decide what ships and take responsibility for it.</p>
+        <p>I built <a href="/work/taskflow/">taskflow</a> to pick up interrupted agent runs without starting over. I finished v1.0 and no longer maintain it.</p>
         <h2>Outside of work.</h2>
-        <p>I grew up in Shenzhen, spent a few years in Beijing, then Shanghai, and now live in Silicon Valley. I've always wanted to see more of the world: my favorite way to travel is road trips to places I've never been, with English songs in my headphones. My avatar is the protagonist of a galgame I used to love.</p>
+        <p>I grew up in Shenzhen, spent a few years in Beijing, then Shanghai, and now live in Silicon Valley. I like driving to places I've never been. I mostly listen to songs in English. My avatar is the protagonist of a galgame I used to love.</p>
         <h2>Writing.</h2>
-        <p>This site began in 2022 as frontend study notes on React, Vue, and package managers. Recent writing focuses on building software with AI coding agents. Older Chinese notes are kept intact as originally written.</p>
+        <p>This site began in 2022 as frontend study notes on React, Vue, and package managers. Recent writing focuses on building software with AI coding agents. Most of the early posts are in Chinese.</p>
         <h2>Say hi.</h2>
-        <p>If you want to talk about working with coding agents, developer tools, or tricky engineering trade-offs, feel free to send an email or reach out on X. Saying hello is welcome too.</p>
+        <p>You can find me on GitHub and X, or send me an email.</p>
         <div class="contact-list">
           <a href="mailto:bshengtao@gmail.com"><span>Email</span>bshengtao@gmail.com</a>
           <a href="https://x.com/heggriabu"><span>X</span>@heggriabu</a>

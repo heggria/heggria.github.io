@@ -62,6 +62,7 @@
 .ws-card h2 span { font-size: .5em; color: var(--muted); vertical-align: .4em }
 .ws-card sup { font: 12px var(--mono); color: var(--hi); vertical-align: .9em; margin-left: 6px }
 .ws-card p { line-height: 1.9; max-width: 34em; text-wrap: pretty }
+.ws-card > .text-link { align-self: start; font-size: 14px }
 .ws-card small { font-size: 12px; color: var(--muted) }
 .site .ws-card.tf { background: var(--hi); border-color: var(--hi); color: var(--on-hi) }
 .site .ws-card.tf :is(p, small, .eyebrow, h2, sup) { color: var(--on-hi) }
@@ -79,11 +80,11 @@
 .site .archive-row time { font-family: var(--mono); color: var(--muted) }
 .site .archive-row:hover { background: linear-gradient(90deg, var(--hi-soft), transparent 70%); color: var(--text) }
 .site .archive-row:hover .archive-title { color: var(--hi) }
-.site .archive-row > span:last-child { transition: transform .2s, color .2s }
+.site .archive-row > span:last-child { justify-self: end; transition: transform .2s, color .2s }
 .site .archive-row:hover > span:last-child { color: var(--hi); transform: translate(2px, -2px) }
 .site .lang-badge { display: inline-block; font: 500 11px/1.2 'DM Sans', 'PingFang SC', sans-serif; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); vertical-align: middle; margin-left: 8px }
 .site .article-meta .lang-badge { margin-left: 0; color: var(--hi); border-color: color-mix(in srgb, var(--hi) 35%, var(--line)) }
-.site .archive-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px }
+.site .archive-title .lang-badge, .site .cr-note-title .lang-badge { background: var(--hi); border-color: var(--hi); color: var(--on-hi); font-size: 12px; white-space: nowrap }
 .site .article-en-title { font: 500 19px/1.5 var(--display); color: var(--muted); margin: -8px 0 14px }
 .site .lang-notice { margin-top: 20px; padding: 14px 18px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); font-size: 14px; line-height: 1.75; color: var(--muted) }
 .site .lang-notice strong { color: var(--text); font-weight: 500 }
@@ -97,6 +98,7 @@
 
 /* about */
 .site .about-portrait { background: var(--paper); border-color: var(--line); border-radius: 6px; box-shadow: 0 24px 50px -28px rgba(60, 35, 15, .45) }
+.site .about-portrait figcaption { flex-wrap: wrap; gap: 5px 12px }
 .site .about-text a { color: var(--hi) }
 .site .about-text h2 { font-family: var(--display); font-weight: 500 }
 .site .contact-list a:hover { color: var(--hi) }
