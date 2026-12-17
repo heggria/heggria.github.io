@@ -14,9 +14,9 @@
     "agent_minutes_per_unit": null
   },
   "dispatches": {
-    "runs": 115,
+    "runs": 116,
     "codex": 70,
-    "claude": 45
+    "claude": 46
   },
   "sessions_14d": {
     "total": 78,
@@ -28,7 +28,7 @@
   "daily_summary": [
     {
       "date": "2026-12-17",
-      "batches": 10,
+      "batches": 11,
       "units": 5,
       "checks_passed": 28,
       "checks_total": 30
@@ -79,7 +79,7 @@
   "weekly_summary": [
     {
       "week": "2026-W51",
-      "batches": 95,
+      "batches": 96,
       "units": 45,
       "checks_passed": 103,
       "checks_total": 106
