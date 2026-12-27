@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_date": "2026-12-26",
+  "updated_date": "2026-12-27",
   "since": "2026-12-08",
   "scope": "personal-repos-only",
   "gate": {
@@ -8,24 +8,31 @@
     "first_round_blocked": null,
     "findings_raised": null,
     "findings_real": null,
-    "batch_checks": 631,
-    "batch_check_pass": 0.911,
-    "units_landed": 306,
+    "batch_checks": 654,
+    "batch_check_pass": 0.914,
+    "units_landed": 317,
     "agent_minutes_per_unit": null
   },
   "dispatches": {
-    "runs": 486,
-    "codex": 410,
-    "claude": 76
+    "runs": 499,
+    "codex": 421,
+    "claude": 78
   },
   "sessions_14d": {
-    "total": 262,
-    "agent_spawned": 261
+    "total": 273,
+    "agent_spawned": 272
   },
   "org_public": {
-    "merged_prs": 930
+    "merged_prs": 963
   },
   "daily_summary": [
+    {
+      "date": "2026-12-27",
+      "batches": 13,
+      "units": 11,
+      "checks_passed": 23,
+      "checks_total": 23
+    },
     {
       "date": "2026-12-26",
       "batches": 8,
@@ -67,22 +74,15 @@
       "units": 98,
       "checks_passed": 111,
       "checks_total": 124
-    },
-    {
-      "date": "2026-12-20",
-      "batches": 36,
-      "units": 13,
-      "checks_passed": 25,
-      "checks_total": 30
     }
   ],
   "weekly_summary": [
     {
       "week": "2026-W52",
-      "batches": 273,
-      "units": 190,
-      "checks_passed": 329,
-      "checks_total": 356
+      "batches": 286,
+      "units": 201,
+      "checks_passed": 352,
+      "checks_total": 379
     },
     {
       "week": "2026-W51",
